@@ -216,19 +216,21 @@ namespace NinjaTrader.NinjaScript.Indicators
         [Display(Name = "Sweep Min Consecutive Levels", Order = 3, GroupName = "Sweep")]
         public int SweepMinConsecutiveLevels { get; set; }
 
-        [NinjaScriptProperty][Range(0.5, 20.0)]
+        [NinjaScriptProperty][Browsable(false)]
+        [Range(0.5, 20.0)]
         [Display(Name = "Sweep Border Width", Order = 4, GroupName = "Sweep")]
         public float SweepBorderWidth { get; set; }
 
+        [Browsable(false)]
         [XmlIgnore][Display(Name = "Sweep Border Color", Order = 5, GroupName = "Sweep")]
         public WpfBrush SweepBorderColor { get; set; }
         [Browsable(false)] public string SweepBorderColorSerializable
         { get { return Serialize.BrushToString(SweepBorderColor); } set { SweepBorderColor = Serialize.StringToBrush(value); } }
 
-        [XmlIgnore][Display(Name = "Sweep Background", Order = 6, GroupName = "Sweep")]
-        public WpfBrush SweepBackgroundColor { get; set; }
-        [Browsable(false)] public string SweepBackgroundColorSerializable
-        { get { return Serialize.BrushToString(SweepBackgroundColor); } set { SweepBackgroundColor = Serialize.StringToBrush(value); } }
+        [XmlIgnore][Display(Name = "Sweep Text Color", Order = 6, GroupName = "Sweep")]
+        public WpfBrush SweepTextColor { get; set; }
+        [Browsable(false)] public string SweepTextColorSerializable
+        { get { return Serialize.BrushToString(SweepTextColor); } set { SweepTextColor = Serialize.StringToBrush(value); } }
         #endregion
 
         #region Exhaustion Settings
@@ -244,19 +246,21 @@ namespace NinjaTrader.NinjaScript.Indicators
         [Display(Name = "Exhaustion Range (ticks from extreme)", Order = 3, GroupName = "Exhaustion")]
         public int ExhaustionRangeTicks { get; set; }
 
-        [NinjaScriptProperty][Range(0.5, 20.0)]
+        [NinjaScriptProperty][Browsable(false)]
+        [Range(0.5, 20.0)]
         [Display(Name = "Exhaustion Border Width", Order = 4, GroupName = "Exhaustion")]
         public float ExhaustionBorderWidth { get; set; }
 
+        [Browsable(false)]
         [XmlIgnore][Display(Name = "Exhaustion Border Color", Order = 5, GroupName = "Exhaustion")]
         public WpfBrush ExhaustionBorderColor { get; set; }
         [Browsable(false)] public string ExhaustionBorderColorSerializable
         { get { return Serialize.BrushToString(ExhaustionBorderColor); } set { ExhaustionBorderColor = Serialize.StringToBrush(value); } }
 
-        [XmlIgnore][Display(Name = "Exhaustion Background", Order = 6, GroupName = "Exhaustion")]
-        public WpfBrush ExhaustionBackgroundColor { get; set; }
-        [Browsable(false)] public string ExhaustionBackgroundColorSerializable
-        { get { return Serialize.BrushToString(ExhaustionBackgroundColor); } set { ExhaustionBackgroundColor = Serialize.StringToBrush(value); } }
+        [XmlIgnore][Display(Name = "Exhaustion Text Color", Order = 6, GroupName = "Exhaustion")]
+        public WpfBrush ExhaustionTextColor { get; set; }
+        [Browsable(false)] public string ExhaustionTextColorSerializable
+        { get { return Serialize.BrushToString(ExhaustionTextColor); } set { ExhaustionTextColor = Serialize.StringToBrush(value); } }
         #endregion
 
         #region Stacked Imbalance Settings
@@ -281,20 +285,20 @@ namespace NinjaTrader.NinjaScript.Indicators
         [Browsable(false)] public string StackedBidBorderColorSerializable
         { get { return Serialize.BrushToString(StackedBidBorderColor); } set { StackedBidBorderColor = Serialize.StringToBrush(value); } }
 
-        [XmlIgnore][Display(Name = "Stacked Bid Background", Order = 6, GroupName = "Stacked Imbalance")]
-        public WpfBrush StackedBidBackgroundColor { get; set; }
-        [Browsable(false)] public string StackedBidBackgroundColorSerializable
-        { get { return Serialize.BrushToString(StackedBidBackgroundColor); } set { StackedBidBackgroundColor = Serialize.StringToBrush(value); } }
+        [XmlIgnore][Display(Name = "Stacked Bid Text Color", Order = 6, GroupName = "Stacked Imbalance")]
+        public WpfBrush StackedBidTextColor { get; set; }
+        [Browsable(false)] public string StackedBidTextColorSerializable
+        { get { return Serialize.BrushToString(StackedBidTextColor); } set { StackedBidTextColor = Serialize.StringToBrush(value); } }
 
         [XmlIgnore][Display(Name = "Stacked Ask Border Color", Order = 7, GroupName = "Stacked Imbalance")]
         public WpfBrush StackedAskBorderColor { get; set; }
         [Browsable(false)] public string StackedAskBorderColorSerializable
         { get { return Serialize.BrushToString(StackedAskBorderColor); } set { StackedAskBorderColor = Serialize.StringToBrush(value); } }
 
-        [XmlIgnore][Display(Name = "Stacked Ask Background", Order = 8, GroupName = "Stacked Imbalance")]
-        public WpfBrush StackedAskBackgroundColor { get; set; }
-        [Browsable(false)] public string StackedAskBackgroundColorSerializable
-        { get { return Serialize.BrushToString(StackedAskBackgroundColor); } set { StackedAskBackgroundColor = Serialize.StringToBrush(value); } }
+        [XmlIgnore][Display(Name = "Stacked Ask Text Color", Order = 8, GroupName = "Stacked Imbalance")]
+        public WpfBrush StackedAskTextColor { get; set; }
+        [Browsable(false)] public string StackedAskTextColorSerializable
+        { get { return Serialize.BrushToString(StackedAskTextColor); } set { StackedAskTextColor = Serialize.StringToBrush(value); } }
         #endregion
 
         #region Colors
@@ -520,7 +524,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                 SweepMinConsecutiveLevels = 3;
                 SweepBorderWidth = 2f;
                 SweepBorderColor = Brushes.Cyan;
-                SweepBackgroundColor = Brushes.Transparent;
+                SweepTextColor = Brushes.Cyan;
 
                 // Exhaustion
                 ShowExhaustion = false;
@@ -528,7 +532,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                 ExhaustionRangeTicks = 0;
                 ExhaustionBorderWidth = 2f;
                 ExhaustionBorderColor = Brushes.Magenta;
-                ExhaustionBackgroundColor = Brushes.Transparent;
+                ExhaustionTextColor = Brushes.Magenta;
 
                 // Stacked Imbalance
                 ShowStackedImbalance = false;
@@ -536,9 +540,9 @@ namespace NinjaTrader.NinjaScript.Indicators
                 StackedImbalanceMinLevels = 3;
                 StackedImbalanceBorderWidth = 2f;
                 StackedBidBorderColor = Brushes.OrangeRed;
-                StackedBidBackgroundColor = Brushes.Transparent;
+                StackedBidTextColor = Brushes.OrangeRed;
                 StackedAskBorderColor = Brushes.Lime;
-                StackedAskBackgroundColor = Brushes.Transparent;
+                StackedAskTextColor = Brushes.Lime;
             }
             else if (State == State.DataLoaded)
             {
@@ -958,25 +962,25 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
 
             // Sweep
             WpfColor swB = GetBrushColor(SweepBorderColor, Colors.Cyan);
-            WpfColor swG = GetBrushColor(SweepBackgroundColor, WpfColor.FromArgb(0,0,0,0));
+            WpfColor swG = GetBrushColor(SweepTextColor, WpfColor.FromArgb(0,0,0,0));
             if (!sweepBorderInit || !swB.Equals(cachedSweepBorder)) { if (sweepBorderBrush!=null)sweepBorderBrush.Dispose(); sweepBorderBrush=CreateBrush(swB); cachedSweepBorder=swB; sweepBorderInit=true; }
             if (!sweepBgInit || !swG.Equals(cachedSweepBg)) { if (sweepBgBrush!=null)sweepBgBrush.Dispose(); sweepBgBrush=CreateBrush(swG); sweepBgHasAlpha = swG.A>0; cachedSweepBg=swG; sweepBgInit=true; }
 
             // Exhaustion
             WpfColor exB = GetBrushColor(ExhaustionBorderColor, Colors.Magenta);
-            WpfColor exG = GetBrushColor(ExhaustionBackgroundColor, WpfColor.FromArgb(0,0,0,0));
+            WpfColor exG = GetBrushColor(ExhaustionTextColor, WpfColor.FromArgb(0,0,0,0));
             if (!exhaustionBorderInit || !exB.Equals(cachedExhaustionBorder)) { if (exhaustionBorderBrush!=null)exhaustionBorderBrush.Dispose(); exhaustionBorderBrush=CreateBrush(exB); cachedExhaustionBorder=exB; exhaustionBorderInit=true; }
             if (!exhaustionBgInit || !exG.Equals(cachedExhaustionBg)) { if (exhaustionBgBrush!=null)exhaustionBgBrush.Dispose(); exhaustionBgBrush=CreateBrush(exG); exhaustionBgHasAlpha = exG.A>0; cachedExhaustionBg=exG; exhaustionBgInit=true; }
 
             // Stacked Imbalance (bid side)
             WpfColor sbiB = GetBrushColor(StackedBidBorderColor, Colors.OrangeRed);
-            WpfColor sbiG = GetBrushColor(StackedBidBackgroundColor, WpfColor.FromArgb(0,0,0,0));
+            WpfColor sbiG = GetBrushColor(StackedBidTextColor, WpfColor.FromArgb(0,0,0,0));
             if (!stackedBidBorderInit || !sbiB.Equals(cachedStackedBidBorder)) { if (stackedBidBorderBrush!=null)stackedBidBorderBrush.Dispose(); stackedBidBorderBrush=CreateBrush(sbiB); cachedStackedBidBorder=sbiB; stackedBidBorderInit=true; }
             if (!stackedBidBgInit || !sbiG.Equals(cachedStackedBidBg)) { if (stackedBidBgBrush!=null)stackedBidBgBrush.Dispose(); stackedBidBgBrush=CreateBrush(sbiG); stackedBidBgHasAlpha = sbiG.A>0; cachedStackedBidBg=sbiG; stackedBidBgInit=true; }
 
             // Stacked Imbalance (ask side)
             WpfColor sakB = GetBrushColor(StackedAskBorderColor, Colors.Lime);
-            WpfColor sakG = GetBrushColor(StackedAskBackgroundColor, WpfColor.FromArgb(0,0,0,0));
+            WpfColor sakG = GetBrushColor(StackedAskTextColor, WpfColor.FromArgb(0,0,0,0));
             if (!stackedAskBorderInit || !sakB.Equals(cachedStackedAskBorder)) { if (stackedAskBorderBrush!=null)stackedAskBorderBrush.Dispose(); stackedAskBorderBrush=CreateBrush(sakB); cachedStackedAskBorder=sakB; stackedAskBorderInit=true; }
             if (!stackedAskBgInit || !sakG.Equals(cachedStackedAskBg)) { if (stackedAskBgBrush!=null)stackedAskBgBrush.Dispose(); stackedAskBgBrush=CreateBrush(sakG); stackedAskBgHasAlpha = sakG.A>0; cachedStackedAskBg=sakG; stackedAskBgInit=true; }
         }
@@ -1213,15 +1217,21 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
 
                         RenderTarget.FillRectangle(sellRect, sellFill);
                         if (drawBorders) RenderTarget.DrawRectangle(sellRect, usedBorderBrush, BorderWidth);
-                        if (!hideColumnText) RenderTarget.DrawText(tv.SellVolume.ToString(), cachedFont, sellRect, sellTextBrush);
+                        TickSignals sig = null;
+                        bool hasSignals = sigMap != null && sigMap.TryGetValue(price, out sig);
+                        DXBrush sellNumberBrush = hasSignals && sig.BidStackedImbalance && stackedBidBgBrush != null
+                            ? stackedBidBgBrush : sellTextBrush;
+                        DXBrush buyNumberBrush = hasSignals && sig.AskStackedImbalance && stackedAskBgBrush != null
+                            ? stackedAskBgBrush : buyTextBrush;
+
+                        if (!hideColumnText) RenderTarget.DrawText(tv.SellVolume.ToString(), cachedFont, sellRect, sellNumberBrush);
 
                         RenderTarget.FillRectangle(buyRect, buyFill);
                         if (drawBorders) RenderTarget.DrawRectangle(buyRect, usedBorderBrush, BorderWidth);
-                        if (!hideColumnText) RenderTarget.DrawText(tv.BuyVolume.ToString(), cachedFont, buyRect, buyTextBrush);
+                        if (!hideColumnText) RenderTarget.DrawText(tv.BuyVolume.ToString(), cachedFont, buyRect, buyNumberBrush);
 
                         // Signals at this level
-                        TickSignals sig;
-                        if (sigMap != null && sigMap.TryGetValue(price, out sig)) DrawSignals(sig, buyRect, sellRect, drawBorders,
+                        if (hasSignals) DrawSignals(sig, buyRect, sellRect, drawBorders,
                             usedAbsorption, usedSweep, usedExhaustion, usedStackedBid, usedStackedAsk);
                     }
                 }
@@ -1282,11 +1292,13 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
 
                             RenderTarget.FillRectangle(sellRect, sellFill);
                             if (drawBorders) RenderTarget.DrawRectangle(sellRect, usedBorderBrush, BorderWidth);
-                            if (!hideColumnText) RenderTarget.DrawText(sumSell.ToString(), cachedFont, sellRect, sellTextBrush);
+                            if (!hideColumnText) RenderTarget.DrawText(sumSell.ToString(), cachedFont, sellRect,
+                                anyStkBid && stackedBidBgBrush != null ? stackedBidBgBrush : sellTextBrush);
 
                             RenderTarget.FillRectangle(buyRect, buyFill);
                             if (drawBorders) RenderTarget.DrawRectangle(buyRect, usedBorderBrush, BorderWidth);
-                            if (!hideColumnText) RenderTarget.DrawText(sumBuy.ToString(), cachedFont, buyRect, buyTextBrush);
+                            if (!hideColumnText) RenderTarget.DrawText(sumBuy.ToString(), cachedFont, buyRect,
+                                anyStkAsk && stackedAskBgBrush != null ? stackedAskBgBrush : buyTextBrush);
 
                             TickSignals combined = new TickSignals
                             {
@@ -1303,7 +1315,7 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                     }
                 }
 
-                // Summary (unchanged)
+                // Summary: Volume, Delta, then optional Sweep / Exhaustion tags.
                 if (summary != null && !hideSummary)
                 {
                     bool isBullish = Close.GetValueAt(i) >= Open.GetValueAt(i);
@@ -1315,18 +1327,66 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                     string volumeText = summary.TotalVolume.ToString();
                     string deltaText = summary.Delta.ToString();
 
+                    // Delta percentage = (Buyer % - Seller %) using the bar's total volume.
+                    long totalBuyVolume = 0;
+                    long totalSellVolume = 0;
+                    foreach (TickVolume tickVolume in tickDict.Values)
+                    {
+                        totalBuyVolume += tickVolume.BuyVolume;
+                        totalSellVolume += tickVolume.SellVolume;
+                    }
+
+                    double deltaPercent = summary.TotalVolume > 0
+                        ? ((double)totalBuyVolume / summary.TotalVolume * 100.0)
+                          - ((double)totalSellVolume / summary.TotalVolume * 100.0)
+                        : 0.0;
+                    string deltaPercentText = Math.Round(deltaPercent, MidpointRounding.AwayFromZero)
+                        .ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
                     DXBrush deltaBrush = summary.Delta > 0 ? deltaPositiveBrush
                                        : summary.Delta < 0 ? deltaNegativeBrush
                                        : deltaZeroBrush;
+                    DXBrush deltaPercentBrush = deltaPercent > 0 ? deltaPositiveBrush
+                                              : deltaPercent < 0 ? deltaNegativeBrush
+                                              : deltaZeroBrush;
 
+                    bool hasSweep = false;
+                    bool hasExhaustion = false;
+                    if (sigMap != null)
+                    {
+                        foreach (TickSignals signal in sigMap.Values)
+                        {
+                            if (signal.BidSwept || signal.AskSwept) hasSweep = true;
+                            if (signal.BidExhausted || signal.AskExhausted) hasExhaustion = true;
+                            if ((!ShowSweep || hasSweep) && (!ShowExhaustion || hasExhaustion)) break;
+                        }
+                    }
+
+                    int extraLines = (ShowSweep && hasSweep ? 1 : 0) + (ShowExhaustion && hasExhaustion ? 1 : 0);
+                    int totalLines = 3 + extraLines;
                     float offset = SummaryVerticalOffset;
-                    float labelY = isBullish ? lowY + offset : highY - (lineHeight * 2f) - offset;
+                    float labelY = isBullish ? lowY + offset : highY - (lineHeight * totalLines) - offset;
 
                     RectangleF volumeRect = new RectangleF(barX - labelWidth / 2f, labelY, labelWidth, lineHeight);
                     RectangleF deltaRect  = new RectangleF(barX - labelWidth / 2f, labelY + lineHeight, labelWidth, lineHeight);
+                    RectangleF deltaPercentRect = new RectangleF(barX - labelWidth / 2f, labelY + lineHeight * 2, labelWidth, lineHeight);
 
                     RenderTarget.DrawText(volumeText, cachedSummaryFont, volumeRect, volumeTextBrush);
-                    RenderTarget.DrawText(deltaText,  cachedSummaryFont, deltaRect,  deltaBrush);
+                    RenderTarget.DrawText(deltaText, cachedSummaryFont, deltaRect, deltaBrush);
+                    RenderTarget.DrawText(deltaPercentText, cachedSummaryFont, deltaPercentRect, deltaPercentBrush);
+
+                    int nextLine = 3;
+                    if (ShowSweep && hasSweep && sweepBgBrush != null)
+                    {
+                        RectangleF sweepRect = new RectangleF(barX - labelWidth / 2f, labelY + lineHeight * nextLine, labelWidth, lineHeight);
+                        RenderTarget.DrawText("SWP", cachedSummaryFont, sweepRect, sweepBgBrush);
+                        nextLine++;
+                    }
+                    if (ShowExhaustion && hasExhaustion && exhaustionBgBrush != null)
+                    {
+                        RectangleF exhaustionRect = new RectangleF(barX - labelWidth / 2f, labelY + lineHeight * nextLine, labelWidth, lineHeight);
+                        RenderTarget.DrawText("EXH", cachedSummaryFont, exhaustionRect, exhaustionBgBrush);
+                    }
                 }
             }
         }
@@ -1351,50 +1411,16 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                 }
             }
 
-            // SWEEP
-            if (ShowSweep && (sig.BidSwept || sig.AskSwept))
-            {
-                if (sweepBgHasAlpha && sweepBgBrush != null)
-                {
-                    RenderTarget.FillRectangle(buyRect, sweepBgBrush);
-                    RenderTarget.FillRectangle(sellRect, sweepBgBrush);
-                }
-                if (drawBorders && sweepBorder != null)
-                {
-                    RenderTarget.DrawRectangle(buyRect, sweepBorder, SweepBorderWidth);
-                    RenderTarget.DrawRectangle(sellRect, sweepBorder, SweepBorderWidth);
-                }
-            }
-
-            // EXHAUSTION
-            if (ShowExhaustion && (sig.BidExhausted || sig.AskExhausted))
-            {
-                if (exhaustionBgHasAlpha && exhaustionBgBrush != null)
-                {
-                    RenderTarget.FillRectangle(buyRect, exhaustionBgBrush);
-                    RenderTarget.FillRectangle(sellRect, exhaustionBgBrush);
-                }
-                if (drawBorders && exhaustionBorder != null)
-                {
-                    RenderTarget.DrawRectangle(buyRect, exhaustionBorder, ExhaustionBorderWidth);
-                    RenderTarget.DrawRectangle(sellRect, exhaustionBorder, ExhaustionBorderWidth);
-                }
-            }
-
             // STACKED IMBALANCE (bid side → highlight sellRect; ask side → highlight buyRect)
             if (ShowStackedImbalance)
             {
                 if (sig.BidStackedImbalance)
                 {
-                    if (stackedBidBgHasAlpha && stackedBidBgBrush != null)
-                        RenderTarget.FillRectangle(sellRect, stackedBidBgBrush);
                     if (drawBorders && stackedBidBorder != null)
                         RenderTarget.DrawRectangle(sellRect, stackedBidBorder, StackedImbalanceBorderWidth);
                 }
                 if (sig.AskStackedImbalance)
                 {
-                    if (stackedAskBgHasAlpha && stackedAskBgBrush != null)
-                        RenderTarget.FillRectangle(buyRect, stackedAskBgBrush);
                     if (drawBorders && stackedAskBorder != null)
                         RenderTarget.DrawRectangle(buyRect, stackedAskBorder, StackedImbalanceBorderWidth);
                 }
