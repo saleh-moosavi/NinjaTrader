@@ -29,11 +29,9 @@ namespace NinjaTrader.NinjaScript.Indicators
     [Gui.CategoryOrder("Footprint Settings", 2)]
     [Gui.CategoryOrder("Summary Settings", 3)]
     [Gui.CategoryOrder("Volume Cluster", 4)]
-    [Gui.CategoryOrder("Absorption", 5)]
-    [Gui.CategoryOrder("Sweep", 6)]
-    [Gui.CategoryOrder("Exhaustion", 7)]
-    [Gui.CategoryOrder("Stacked Imbalance", 8)]
-    [Gui.CategoryOrder("Colors", 9)]
+    [Gui.CategoryOrder("Dom Pressure", 5)]
+    [Gui.CategoryOrder("Stacked Imbalance", 6)]
+    [Gui.CategoryOrder("Colors", 7)]
     public class ASM_FootPrint : Indicator
     {
         #region Display
@@ -76,6 +74,26 @@ namespace NinjaTrader.NinjaScript.Indicators
         [Range(0, 20)]
         [Display(Name = "Combine Ticks Above", Order = 5, GroupName = "Footprint Settings")]
         public int CombineTicksAbove { get; set; }
+
+        [NinjaScriptProperty]
+        [Display(Name = "Show Candle POC", Order = 6, GroupName = "Footprint Settings")]
+        public bool ShowCandlePOC { get; set; }
+
+        [NinjaScriptProperty]
+        [Range(0.5, 10.0)]
+        [Display(Name = "Candle POC Border Width", Order = 7, GroupName = "Footprint Settings")]
+        public float CandlePocBorderWidth { get; set; }
+
+        [XmlIgnore]
+        [Display(Name = "Candle POC Border Color", Order = 8, GroupName = "Footprint Settings")]
+        public WpfBrush CandlePocBorderColor { get; set; }
+
+        [Browsable(false)]
+        public string CandlePocBorderColorSerializable
+        {
+            get { return Serialize.BrushToString(CandlePocBorderColor); }
+            set { CandlePocBorderColor = Serialize.StringToBrush(value); }
+        }
         #endregion
 
         #region Summary Settings
@@ -190,36 +208,36 @@ namespace NinjaTrader.NinjaScript.Indicators
         public int RvolAveragePeriod { get; set; }
         #endregion
 
-        #region Absorption Settings
+        #region Dom Pressure Settings
         [NinjaScriptProperty]
-        [Display(Name = "Show Absorption", Order = 1, GroupName = "Absorption")]
-        public bool ShowAbsorption { get; set; }
+        [Display(Name = "Show Dom Pressure", Order = 1, GroupName = "Dom Pressure")]
+        public bool ShowDomPressure { get; set; }
 
         [NinjaScriptProperty][Range(0.1, 100000.0)]
-        [Display(Name = "Absorption %", Order = 2, GroupName = "Absorption")]
-        public double AbsorptionPercent { get; set; }
+        [Display(Name = "Dom Pressure %", Order = 2, GroupName = "Dom Pressure")]
+        public double DomPressurePercent { get; set; }
 
         [NinjaScriptProperty][Range(0, 20)]
-        [Display(Name = "Absorption Depth (ticks)", Order = 3, GroupName = "Absorption")]
-        public int AbsorptionDepth { get; set; }
+        [Display(Name = "Dom Pressure Depth (ticks)", Order = 3, GroupName = "Dom Pressure")]
+        public int DomPressureDepth { get; set; }
 
         [NinjaScriptProperty][Range(0, 1000000000)]
-        [Display(Name = "Absorption Min Volume", Order = 4, GroupName = "Absorption")]
-        public long AbsorptionMinVolume { get; set; }
+        [Display(Name = "Dom Pressure Min Volume", Order = 4, GroupName = "Dom Pressure")]
+        public long DomPressureMinVolume { get; set; }
 
         [NinjaScriptProperty][Range(0.5, 20.0)]
-        [Display(Name = "Absorption Border Width", Order = 5, GroupName = "Absorption")]
-        public float AbsorptionBorderWidth { get; set; }
+        [Display(Name = "Dom Pressure Border Width", Order = 5, GroupName = "Dom Pressure")]
+        public float DomPressureBorderWidth { get; set; }
 
-        [XmlIgnore][Display(Name = "Absorption Border Color", Order = 6, GroupName = "Absorption")]
-        public WpfBrush AbsorptionBorderColor { get; set; }
-        [Browsable(false)] public string AbsorptionBorderColorSerializable
-        { get { return Serialize.BrushToString(AbsorptionBorderColor); } set { AbsorptionBorderColor = Serialize.StringToBrush(value); } }
+        [XmlIgnore][Display(Name = "Dom Pressure Border Color", Order = 6, GroupName = "Dom Pressure")]
+        public WpfBrush DomPressureBorderColor { get; set; }
+        [Browsable(false)] public string DomPressureBorderColorSerializable
+        { get { return Serialize.BrushToString(DomPressureBorderColor); } set { DomPressureBorderColor = Serialize.StringToBrush(value); } }
 
-        [XmlIgnore][Display(Name = "Absorption Background", Order = 7, GroupName = "Absorption")]
-        public WpfBrush AbsorptionBackgroundColor { get; set; }
-        [Browsable(false)] public string AbsorptionBackgroundColorSerializable
-        { get { return Serialize.BrushToString(AbsorptionBackgroundColor); } set { AbsorptionBackgroundColor = Serialize.StringToBrush(value); } }
+        [XmlIgnore][Display(Name = "Dom Pressure Background", Order = 7, GroupName = "Dom Pressure")]
+        public WpfBrush DomPressureBackgroundColor { get; set; }
+        [Browsable(false)] public string DomPressureBackgroundColorSerializable
+        { get { return Serialize.BrushToString(DomPressureBackgroundColor); } set { DomPressureBackgroundColor = Serialize.StringToBrush(value); } }
         #endregion
 
 
@@ -227,28 +245,33 @@ namespace NinjaTrader.NinjaScript.Indicators
         #region Sweep Settings
         [NinjaScriptProperty]
         [Display(Name = "Show Sweep", Order = 1, GroupName = "Sweep")]
+        [Browsable(false)]
         public bool ShowSweep { get; set; }
 
         [NinjaScriptProperty][Range(0, 1000000000)]
         [Display(Name = "Sweep Low Volume Threshold", Order = 2, GroupName = "Sweep")]
+        [Browsable(false)]
         public long SweepLowVolumeThreshold { get; set; }
 
         [NinjaScriptProperty][Range(1, 50)]
         [Display(Name = "Sweep Min Consecutive Levels", Order = 3, GroupName = "Sweep")]
+        [Browsable(false)]
         public int SweepMinConsecutiveLevels { get; set; }
 
-        [NinjaScriptProperty][Browsable(false)]
+        [NinjaScriptProperty]
         [Range(0.5, 20.0)]
         [Display(Name = "Sweep Border Width", Order = 4, GroupName = "Sweep")]
+        [Browsable(false)]
         public float SweepBorderWidth { get; set; }
 
-        [Browsable(false)]
         [XmlIgnore][Display(Name = "Sweep Border Color", Order = 5, GroupName = "Sweep")]
+        [Browsable(false)]
         public WpfBrush SweepBorderColor { get; set; }
         [Browsable(false)] public string SweepBorderColorSerializable
         { get { return Serialize.BrushToString(SweepBorderColor); } set { SweepBorderColor = Serialize.StringToBrush(value); } }
 
         [XmlIgnore][Display(Name = "Sweep Text Color", Order = 6, GroupName = "Sweep")]
+        [Browsable(false)]
         public WpfBrush SweepTextColor { get; set; }
         [Browsable(false)] public string SweepTextColorSerializable
         { get { return Serialize.BrushToString(SweepTextColor); } set { SweepTextColor = Serialize.StringToBrush(value); } }
@@ -257,34 +280,33 @@ namespace NinjaTrader.NinjaScript.Indicators
         #region Exhaustion Settings
         [NinjaScriptProperty]
         [Display(Name = "Show Exhaustion", Order = 1, GroupName = "Exhaustion")]
-        public bool ShowExhaustion { get; set; }
         [Browsable(false)]
-        
+        public bool ShowExhaustion { get; set; }
 
         [NinjaScriptProperty][Range(0, 1000000000)]
         [Display(Name = "Exhaustion Volume Threshold", Order = 2, GroupName = "Exhaustion")]
-        public long ExhaustionVolumeThreshold { get; set; }
         [Browsable(false)]
-        
+        public long ExhaustionVolumeThreshold { get; set; }
 
         [NinjaScriptProperty][Range(0, 50)]
         [Display(Name = "Exhaustion Range (ticks from extreme)", Order = 3, GroupName = "Exhaustion")]
-        public int ExhaustionRangeTicks { get; set; }
         [Browsable(false)]
-        
+        public int ExhaustionRangeTicks { get; set; }
 
+        [NinjaScriptProperty]
         [Range(0.5, 20.0)]
         [Display(Name = "Exhaustion Border Width", Order = 4, GroupName = "Exhaustion")]
-        public float ExhaustionBorderWidth { get; set; }
         [Browsable(false)]
-        
+        public float ExhaustionBorderWidth { get; set; }
 
         [XmlIgnore][Display(Name = "Exhaustion Border Color", Order = 5, GroupName = "Exhaustion")]
+        [Browsable(false)]
         public WpfBrush ExhaustionBorderColor { get; set; }
         [Browsable(false)] public string ExhaustionBorderColorSerializable
         { get { return Serialize.BrushToString(ExhaustionBorderColor); } set { ExhaustionBorderColor = Serialize.StringToBrush(value); } }
 
         [XmlIgnore][Display(Name = "Exhaustion Text Color", Order = 6, GroupName = "Exhaustion")]
+        [Browsable(false)]
         public WpfBrush ExhaustionTextColor { get; set; }
         [Browsable(false)] public string ExhaustionTextColorSerializable
         { get { return Serialize.BrushToString(ExhaustionTextColor); } set { ExhaustionTextColor = Serialize.StringToBrush(value); } }
@@ -292,6 +314,7 @@ namespace NinjaTrader.NinjaScript.Indicators
         [NinjaScriptProperty]
         [Range(0.0, 20.0)]
         [Display(Name = "Allowed Extension (ticks)", Order = 7, GroupName = "Exhaustion")]
+        [Browsable(false)]
         public double ExhaustionAllowedExtensionTicks { get; set; }
         #endregion
 
@@ -331,6 +354,33 @@ namespace NinjaTrader.NinjaScript.Indicators
         public WpfBrush StackedAskTextColor { get; set; }
         [Browsable(false)] public string StackedAskTextColorSerializable
         { get { return Serialize.BrushToString(StackedAskTextColor); } set { StackedAskTextColor = Serialize.StringToBrush(value); } }
+
+        [Display(Name = "Show Stacked Imbalance Zones", Order = 9, GroupName = "Stacked Imbalance")]
+        public bool ShowStackedImbalanceZones { get; set; }
+
+        [Range(0, 100)]
+        [Display(Name = "Zone Opacity (%)", Order = 10, GroupName = "Stacked Imbalance")]
+        public int StackedImbalanceZoneOpacity { get; set; }
+
+        [Range(1, 100)]
+        [Display(Name = "Zone Min Consecutive Levels", Order = 11, GroupName = "Stacked Imbalance")]
+        public int StackedImbalanceZoneMinLevels { get; set; }
+
+        [Range(1, 100)]
+        [Display(Name = "Zone Extension (Bars)", Order = 12, GroupName = "Stacked Imbalance")]
+        public int StackedImbalanceZoneExtensionBars { get; set; }
+
+        [XmlIgnore]
+        [Display(Name = "Bullish Zone Color", Order = 13, GroupName = "Stacked Imbalance")]
+        public WpfBrush StackedImbalanceBullishZoneColor { get; set; }
+        [Browsable(false)] public string StackedImbalanceBullishZoneColorSerializable
+        { get { return Serialize.BrushToString(StackedImbalanceBullishZoneColor); } set { StackedImbalanceBullishZoneColor = Serialize.StringToBrush(value); } }
+
+        [XmlIgnore]
+        [Display(Name = "Bearish Zone Color", Order = 14, GroupName = "Stacked Imbalance")]
+        public WpfBrush StackedImbalanceBearishZoneColor { get; set; }
+        [Browsable(false)] public string StackedImbalanceBearishZoneColorSerializable
+        { get { return Serialize.BrushToString(StackedImbalanceBearishZoneColor); } set { StackedImbalanceBearishZoneColor = Serialize.StringToBrush(value); } }
         #endregion
 
         #region Colors
@@ -400,7 +450,7 @@ namespace NinjaTrader.NinjaScript.Indicators
         // Extended: now holds all per-level signals
         private class TickSignals
         {
-            // Absorption
+            // DomPressure
             public bool BidAbsorbed;
             public bool AskAbsorbed;
             // Sweep
@@ -428,6 +478,9 @@ namespace NinjaTrader.NinjaScript.Indicators
         private DXTextFormat cachedSummaryFont;
 
         private DXBrush buyTextBrush, buyBgBrush, sellTextBrush, sellBgBrush, borderBrush;
+        private DXBrush candlePocBorderBrush;
+        private WpfColor cachedCandlePocBorder;
+        private bool candlePocBorderInit;
         private DXBrush volumeTextBrush;
         private DXBrush deltaPositiveBrush, deltaNegativeBrush, deltaZeroBrush;
 
@@ -436,19 +489,23 @@ namespace NinjaTrader.NinjaScript.Indicators
         private WpfColor cachedAutoClusterColor;
         private bool autoClusterInit;
 
-        private DXBrush absorptionBorderBrush, absorptionBgBrush;
+        private DXBrush domPressureBorderBrush, domPressureBgBrush;
         private DXBrush sweepBorderBrush, sweepBgBrush;
         private DXBrush exhaustionBorderBrush, exhaustionBgBrush;
         private DXBrush stackedBidBorderBrush, stackedBidBgBrush;
         private DXBrush stackedAskBorderBrush, stackedAskBgBrush;
+        private DXBrush stackedBullishZoneBrush, stackedBearishZoneBrush;
+        private WpfColor cachedStackedBullishZoneColor, cachedStackedBearishZoneColor;
+        private int cachedStackedZoneOpacity = -1;
+        private bool stackedBullishZoneInit, stackedBearishZoneInit;
 
         private DXBrush fadedBorderBrush;
         private float cachedFadedBorderAlpha = -1f;
         private WpfColor cachedFadedBorderColor;
 
-        private DXBrush fadedAbsorptionBorderBrush;
-        private float cachedFadedAbsorptionAlpha = -1f;
-        private WpfColor cachedFadedAbsorptionColor;
+        private DXBrush fadedDomPressureBorderBrush;
+        private float cachedFadedDomPressureAlpha = -1f;
+        private WpfColor cachedFadedDomPressureColor;
 
         private DXBrush fadedSweepBorderBrush;
         private float cachedFadedSweepAlpha = -1f;
@@ -475,7 +532,7 @@ namespace NinjaTrader.NinjaScript.Indicators
         private WpfColor cachedVolumeText, cachedDeltaPositive, cachedDeltaNegative, cachedDeltaZero;
         private WpfColor cachedCluster1Color, cachedCluster2Color, cachedCluster3Color;
         private WpfColor cachedCluster4Color, cachedCluster5Color;
-        private WpfColor cachedAbsorptionBorder, cachedAbsorptionBg;
+        private WpfColor cachedDomPressureBorder, cachedDomPressureBg;
         private WpfColor cachedSweepBorder, cachedSweepBg;
         private WpfColor cachedExhaustionBorder, cachedExhaustionBg;
         private WpfColor cachedStackedBidBorder, cachedStackedBidBg;
@@ -484,7 +541,7 @@ namespace NinjaTrader.NinjaScript.Indicators
         private bool buyTextInit, buyBgInit, sellTextInit, sellBgInit, borderInit;
         private bool volumeTextInit, deltaPositiveInit, deltaNegativeInit, deltaZeroInit;
         private bool cluster1Init, cluster2Init, cluster3Init, cluster4Init, cluster5Init;
-        private bool absorptionBorderInit, absorptionBgInit, absorptionBgHasAlpha;
+        private bool domPressureBorderInit, domPressureBgInit, domPressureBgHasAlpha;
         private bool sweepBorderInit, sweepBgInit, sweepBgHasAlpha;
         private bool exhaustionBorderInit, exhaustionBgInit, exhaustionBgHasAlpha;
         private bool stackedBidBorderInit, stackedBidBgInit, stackedBidBgHasAlpha;
@@ -496,7 +553,7 @@ namespace NinjaTrader.NinjaScript.Indicators
         {
             if (State == State.SetDefaults)
             {
-                Description = "Footprint indicator with Absorption, RVOL clusters, Sweep, Exhaustion, Stacked Imbalance.";
+                Description = "Footprint indicator with Dom Pressure, RVOL clusters, and Stacked Imbalance.";
                 Name = "ASM_FootPrint";
                 Calculate = Calculate.OnEachTick;
                 IsOverlay = true;
@@ -513,6 +570,9 @@ namespace NinjaTrader.NinjaScript.Indicators
                 CandleHorizontalGap = 5;
                 BorderWidth = 1f;
                 CombineTicksAbove = 0;
+                ShowCandlePOC = true;
+                CandlePocBorderWidth = 2f;
+                CandlePocBorderColor = Brushes.Gold;
 
                 SummaryFontSize = 14;
                 SummaryFontFamily = "Arial";
@@ -535,7 +595,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                 Cluster5StartTime = DateTime.Parse("00:00", System.Globalization.CultureInfo.InvariantCulture);
                 Cluster5EndTime   = DateTime.Parse("00:00", System.Globalization.CultureInfo.InvariantCulture);
                 UseAutoClusters = true;
-                AutoClusterRvolThreshold = 4;
+                AutoClusterRvolThreshold = 1.3;
                 AutoClusterBackgroundColor = Brushes.DarkOrange;
                 RvolAveragePeriod = 20;
 
@@ -549,14 +609,14 @@ namespace NinjaTrader.NinjaScript.Indicators
                 DeltaNegativeColor = Brushes.Red;
                 DeltaZeroColor = Brushes.Gray;
 
-                // Absorption (restored to the original per-price-level logic)
-                ShowAbsorption = true;
-                AbsorptionPercent = 690.0;
-                AbsorptionDepth = 1;
-                AbsorptionMinVolume = 10;
-                AbsorptionBorderWidth = 2f;
-                AbsorptionBorderColor = Brushes.Yellow;
-                AbsorptionBackgroundColor = Brushes.Transparent;
+                // DomPressure (restored to the original per-price-level logic)
+                ShowDomPressure = true;
+                DomPressurePercent = 690.0;
+                DomPressureDepth = 1;
+                DomPressureMinVolume = 10;
+                DomPressureBorderWidth = 2f;
+                DomPressureBorderColor = Brushes.Yellow;
+                DomPressureBackgroundColor = Brushes.Transparent;
 
                 // Sweep
                 ShowSweep = false;
@@ -576,14 +636,20 @@ namespace NinjaTrader.NinjaScript.Indicators
                 ExhaustionAllowedExtensionTicks = 1.0;
 
                 // Stacked Imbalance
-                ShowStackedImbalance = false;
-                StackedImbalanceRatio = 4.0;
+                ShowStackedImbalance = true;
+                StackedImbalanceRatio = 3.0;
                 StackedImbalanceMinLevels = 3;
                 StackedImbalanceBorderWidth = 2f;
-                StackedBidBorderColor = Brushes.OrangeRed;
+                StackedBidBorderColor = Brushes.Transparent;
                 StackedBidTextColor = Brushes.OrangeRed;
-                StackedAskBorderColor = Brushes.Lime;
+                StackedAskBorderColor = Brushes.Transparent;
                 StackedAskTextColor = Brushes.Lime;
+                ShowStackedImbalanceZones = true;
+                StackedImbalanceZoneOpacity = 50;
+                StackedImbalanceZoneMinLevels = 3;
+                StackedImbalanceZoneExtensionBars = 2;
+                StackedImbalanceBullishZoneColor = Brushes.LimeGreen;
+                StackedImbalanceBearishZoneColor = Brushes.Red;
             }
             else if (State == State.DataLoaded)
             {
@@ -602,7 +668,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                 buyTextInit = buyBgInit = sellTextInit = sellBgInit = borderInit = false;
                 volumeTextInit = deltaPositiveInit = deltaNegativeInit = deltaZeroInit = false;
                 cluster1Init = cluster2Init = cluster3Init = cluster4Init = cluster5Init = false;
-                absorptionBorderInit = absorptionBgInit = absorptionBgHasAlpha = false;
+                domPressureBorderInit = domPressureBgInit = domPressureBgHasAlpha = false;
                 sweepBorderInit = sweepBgInit = sweepBgHasAlpha = false;
                 exhaustionBorderInit = exhaustionBgInit = exhaustionBgHasAlpha = false;
                 stackedBidBorderInit = stackedBidBgInit = stackedBidBgHasAlpha = false;
@@ -623,8 +689,8 @@ namespace NinjaTrader.NinjaScript.Indicators
         {
             if (fadedBorderBrush != null) { fadedBorderBrush.Dispose(); fadedBorderBrush = null; }
             cachedFadedBorderAlpha = -1f;
-            if (fadedAbsorptionBorderBrush != null) { fadedAbsorptionBorderBrush.Dispose(); fadedAbsorptionBorderBrush = null; }
-            cachedFadedAbsorptionAlpha = -1f;
+            if (fadedDomPressureBorderBrush != null) { fadedDomPressureBorderBrush.Dispose(); fadedDomPressureBorderBrush = null; }
+            cachedFadedDomPressureAlpha = -1f;
             if (fadedSweepBorderBrush != null) { fadedSweepBorderBrush.Dispose(); fadedSweepBorderBrush = null; }
             cachedFadedSweepAlpha = -1f;
             if (fadedExhaustionBorderBrush != null) { fadedExhaustionBorderBrush.Dispose(); fadedExhaustionBorderBrush = null; }
@@ -678,7 +744,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                     summary.Delta -= (long)e.Volume;
                 }
 
-                if (ShowAbsorption || ShowSweep || ShowExhaustion || ShowStackedImbalance)
+                if (ShowDomPressure || ShowStackedImbalance)
                     RecalculateSignals(CurrentBar, tickDict);
             }
         }
@@ -702,7 +768,7 @@ namespace NinjaTrader.NinjaScript.Indicators
         }
 
         // =====================================================================
-        //  Master signal recalculation: Absorption + Sweep + Exhaustion + Stacked Imb
+        //  Master signal recalculation: Dom Pressure + Stacked Imbalance
         // =====================================================================
         private void RecalculateSignals(int barIdx, Dictionary<double, TickVolume> tickDict)
 {
@@ -723,11 +789,11 @@ namespace NinjaTrader.NinjaScript.Indicators
     // -----------------------------------------------------------------
     // 1) ABSORPTION
     // -----------------------------------------------------------------
-    if (ShowAbsorption)
+    if (ShowDomPressure)
     {
-        double pct = AbsorptionPercent / 100.0;
-        int depth = AbsorptionDepth;
-        long minVol = AbsorptionMinVolume;
+        double pct = DomPressurePercent / 100.0;
+        int depth = DomPressureDepth;
+        long minVol = DomPressureMinVolume;
 
         foreach (KeyValuePair<double, TickVolume> kv in tickDict)
         {
@@ -763,7 +829,7 @@ namespace NinjaTrader.NinjaScript.Indicators
     // -----------------------------------------------------------------
     // 2) SWEEP
     // -----------------------------------------------------------------
-    if (ShowSweep)
+    if (false)
     {
         long thresh = SweepLowVolumeThreshold;
         int minRun = SweepMinConsecutiveLevels;
@@ -984,11 +1050,11 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                 autoClusterInit = true;
             }
 
-            // Absorption (original settings and brushes)
-            WpfColor absB = GetBrushColor(AbsorptionBorderColor, Colors.Yellow);
-            WpfColor absG = GetBrushColor(AbsorptionBackgroundColor, WpfColor.FromArgb(0,0,0,0));
-            if (!absorptionBorderInit || !absB.Equals(cachedAbsorptionBorder)) { if (absorptionBorderBrush!=null)absorptionBorderBrush.Dispose(); absorptionBorderBrush=CreateBrush(absB); cachedAbsorptionBorder=absB; absorptionBorderInit=true; }
-            if (!absorptionBgInit || !absG.Equals(cachedAbsorptionBg)) { if (absorptionBgBrush!=null)absorptionBgBrush.Dispose(); absorptionBgBrush=CreateBrush(absG); absorptionBgHasAlpha = absG.A>0; cachedAbsorptionBg=absG; absorptionBgInit=true; }
+            // DomPressure (original settings and brushes)
+            WpfColor absB = GetBrushColor(DomPressureBorderColor, Colors.Yellow);
+            WpfColor absG = GetBrushColor(DomPressureBackgroundColor, WpfColor.FromArgb(0,0,0,0));
+            if (!domPressureBorderInit || !absB.Equals(cachedDomPressureBorder)) { if (domPressureBorderBrush!=null)domPressureBorderBrush.Dispose(); domPressureBorderBrush=CreateBrush(absB); cachedDomPressureBorder=absB; domPressureBorderInit=true; }
+            if (!domPressureBgInit || !absG.Equals(cachedDomPressureBg)) { if (domPressureBgBrush!=null)domPressureBgBrush.Dispose(); domPressureBgBrush=CreateBrush(absG); domPressureBgHasAlpha = absG.A>0; cachedDomPressureBg=absG; domPressureBgInit=true; }
 
             // Sweep
             WpfColor swB = GetBrushColor(SweepBorderColor, Colors.Cyan);
@@ -1013,6 +1079,37 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
             WpfColor sakG = GetBrushColor(StackedAskTextColor, WpfColor.FromArgb(0,0,0,0));
             if (!stackedAskBorderInit || !sakB.Equals(cachedStackedAskBorder)) { if (stackedAskBorderBrush!=null)stackedAskBorderBrush.Dispose(); stackedAskBorderBrush=CreateBrush(sakB); cachedStackedAskBorder=sakB; stackedAskBorderInit=true; }
             if (!stackedAskBgInit || !sakG.Equals(cachedStackedAskBg)) { if (stackedAskBgBrush!=null)stackedAskBgBrush.Dispose(); stackedAskBgBrush=CreateBrush(sakG); stackedAskBgHasAlpha = sakG.A>0; cachedStackedAskBg=sakG; stackedAskBgInit=true; }
+
+            WpfColor bullishZoneColor = GetBrushColor(StackedImbalanceBullishZoneColor, Colors.LimeGreen);
+            WpfColor bearishZoneColor = GetBrushColor(StackedImbalanceBearishZoneColor, Colors.Red);
+            int zoneOpacity = Math.Max(0, Math.Min(100, StackedImbalanceZoneOpacity));
+            byte zoneAlpha = (byte)(255 * zoneOpacity / 100);
+            bullishZoneColor = WpfColor.FromArgb(zoneAlpha, bullishZoneColor.R, bullishZoneColor.G, bullishZoneColor.B);
+            bearishZoneColor = WpfColor.FromArgb(zoneAlpha, bearishZoneColor.R, bearishZoneColor.G, bearishZoneColor.B);
+            if (!stackedBullishZoneInit || !bullishZoneColor.Equals(cachedStackedBullishZoneColor))
+            {
+                if (stackedBullishZoneBrush != null) stackedBullishZoneBrush.Dispose();
+                stackedBullishZoneBrush = CreateBrush(bullishZoneColor);
+                cachedStackedBullishZoneColor = bullishZoneColor;
+                stackedBullishZoneInit = true;
+            }
+            if (!stackedBearishZoneInit || !bearishZoneColor.Equals(cachedStackedBearishZoneColor))
+            {
+                if (stackedBearishZoneBrush != null) stackedBearishZoneBrush.Dispose();
+                stackedBearishZoneBrush = CreateBrush(bearishZoneColor);
+                cachedStackedBearishZoneColor = bearishZoneColor;
+                stackedBearishZoneInit = true;
+            }
+            cachedStackedZoneOpacity = zoneOpacity;
+
+            WpfColor pocBorder = GetBrushColor(CandlePocBorderColor, Colors.Gold);
+            if (!candlePocBorderInit || !pocBorder.Equals(cachedCandlePocBorder))
+            {
+                if (candlePocBorderBrush != null) candlePocBorderBrush.Dispose();
+                candlePocBorderBrush = CreateBrush(pocBorder);
+                cachedCandlePocBorder = pocBorder;
+                candlePocBorderInit = true;
+            }
         }
 
         private DXBrush CreateBrush(WpfColor c)
@@ -1116,14 +1213,16 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
             DisposeBrushes();
 
             buyTextInit=buyBgInit=sellTextInit=sellBgInit=borderInit=false;
+            candlePocBorderInit = false;
             volumeTextInit=deltaPositiveInit=deltaNegativeInit=deltaZeroInit=false;
             cluster1Init=cluster2Init=cluster3Init=cluster4Init=cluster5Init=false;
             autoClusterInit=false;
-            absorptionBorderInit=absorptionBgInit=absorptionBgHasAlpha=false;
+            domPressureBorderInit=domPressureBgInit=domPressureBgHasAlpha=false;
             sweepBorderInit=sweepBgInit=sweepBgHasAlpha=false;
             exhaustionBorderInit=exhaustionBgInit=exhaustionBgHasAlpha=false;
             stackedBidBorderInit=stackedBidBgInit=stackedBidBgHasAlpha=false;
             stackedAskBorderInit=stackedAskBgInit=stackedAskBgHasAlpha=false;
+            stackedBullishZoneInit = stackedBearishZoneInit = false;
 
             ClearFadedBrushes();
 
@@ -1137,6 +1236,7 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
             if (sellTextBrush != null) { sellTextBrush.Dispose(); sellTextBrush = null; }
             if (sellBgBrush != null) { sellBgBrush.Dispose(); sellBgBrush = null; }
             if (borderBrush != null) { borderBrush.Dispose(); borderBrush = null; }
+            if (candlePocBorderBrush != null) { candlePocBorderBrush.Dispose(); candlePocBorderBrush = null; }
             if (volumeTextBrush != null) { volumeTextBrush.Dispose(); volumeTextBrush = null; }
             if (deltaPositiveBrush != null) { deltaPositiveBrush.Dispose(); deltaPositiveBrush = null; }
             if (deltaNegativeBrush != null) { deltaNegativeBrush.Dispose(); deltaNegativeBrush = null; }
@@ -1147,8 +1247,8 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
             if (cluster4Brush != null) { cluster4Brush.Dispose(); cluster4Brush = null; }
             if (cluster5Brush != null) { cluster5Brush.Dispose(); cluster5Brush = null; }
             if (autoClusterBrush != null) { autoClusterBrush.Dispose(); autoClusterBrush = null; }
-            if (absorptionBorderBrush != null) { absorptionBorderBrush.Dispose(); absorptionBorderBrush = null; }
-            if (absorptionBgBrush != null) { absorptionBgBrush.Dispose(); absorptionBgBrush = null; }
+            if (domPressureBorderBrush != null) { domPressureBorderBrush.Dispose(); domPressureBorderBrush = null; }
+            if (domPressureBgBrush != null) { domPressureBgBrush.Dispose(); domPressureBgBrush = null; }
             if (sweepBorderBrush != null) { sweepBorderBrush.Dispose(); sweepBorderBrush = null; }
             if (sweepBgBrush != null) { sweepBgBrush.Dispose(); sweepBgBrush = null; }
             if (exhaustionBorderBrush != null) { exhaustionBorderBrush.Dispose(); exhaustionBorderBrush = null; }
@@ -1157,6 +1257,8 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
             if (stackedBidBgBrush != null) { stackedBidBgBrush.Dispose(); stackedBidBgBrush = null; }
             if (stackedAskBorderBrush != null) { stackedAskBorderBrush.Dispose(); stackedAskBorderBrush = null; }
             if (stackedAskBgBrush != null) { stackedAskBgBrush.Dispose(); stackedAskBgBrush = null; }
+            if (stackedBullishZoneBrush != null) { stackedBullishZoneBrush.Dispose(); stackedBullishZoneBrush = null; }
+            if (stackedBearishZoneBrush != null) { stackedBearishZoneBrush.Dispose(); stackedBearishZoneBrush = null; }
             ClearFadedBrushes();
         }
 
@@ -1167,6 +1269,73 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
             if (cachedSummaryFont != null) { cachedSummaryFont.Dispose(); cachedSummaryFont = null; }
         }
         #endregion
+
+        private void DrawStackedImbalanceZones(ChartControl chartControl, ChartScale chartScale,
+            ChartPanel panel, int barIndex, float barX, float barSpacing, List<double> sortedPrices,
+            Dictionary<double, TickSignals> signals, double tickSize)
+        {
+            int zoneMinLevels = Math.Max(1, StackedImbalanceZoneMinLevels);
+            int extensionBars = Math.Max(1, StackedImbalanceZoneExtensionBars);
+            if (sortedPrices == null || signals == null || sortedPrices.Count < zoneMinLevels) return;
+
+            float left = barX - barSpacing * 0.5f;
+            // Covers the signal candle plus the configured number of following bars.
+            float right = barX + barSpacing * (extensionBars + 0.5f);
+            if (right < panel.X || left > panel.X + panel.W) return;
+            left = Math.Max(left, panel.X);
+            right = Math.Min(right, panel.X + panel.W);
+            if (right <= left) return;
+
+            DrawStackedZoneDirection(chartScale, panel, sortedPrices, signals, tickSize,
+                true, stackedBullishZoneBrush, left, right, zoneMinLevels);
+            DrawStackedZoneDirection(chartScale, panel, sortedPrices, signals, tickSize,
+                false, stackedBearishZoneBrush, left, right, zoneMinLevels);
+        }
+
+        private void DrawStackedZoneDirection(ChartScale chartScale, ChartPanel panel,
+            List<double> sortedPrices, Dictionary<double, TickSignals> signals, double tickSize,
+            bool bullish, DXBrush fillBrush, float left, float right, int requiredLevels)
+        {
+            int runCount = 0;
+            double runHigh = double.MinValue;
+            double runLow = double.MaxValue;
+            double previousPrice = double.NaN;
+
+            for (int n = 0; n <= sortedPrices.Count; n++)
+            {
+                bool inRun = false;
+                double price = n < sortedPrices.Count ? sortedPrices[n] : double.NaN;
+                TickSignals levelSignal;
+                if (n < sortedPrices.Count && signals.TryGetValue(price, out levelSignal))
+                    inRun = bullish ? levelSignal.AskStackedImbalance : levelSignal.BidStackedImbalance;
+
+                bool adjacent = runCount == 0 || Math.Abs((previousPrice - price) - tickSize) < tickSize * 0.1;
+                if (!inRun || !adjacent)
+                {
+                    if (runCount >= requiredLevels)
+                    {
+                        float y1 = chartScale.GetYByValue(runHigh + tickSize * 0.5);
+                        float y2 = chartScale.GetYByValue(runLow - tickSize * 0.5);
+                        float top = Math.Max(panel.Y, Math.Min(y1, y2));
+                        float bottom = Math.Min(panel.Y + panel.H, Math.Max(y1, y2));
+                        if (bottom > top)
+                            RenderTarget.FillRectangle(new RectangleF(left, top, right - left, bottom - top), fillBrush);
+                    }
+                    runCount = 0;
+                    runHigh = double.MinValue;
+                    runLow = double.MaxValue;
+                }
+
+                if (inRun)
+                {
+                    if (runCount == 0) { runHigh = price; runLow = price; }
+                    else { runHigh = Math.Max(runHigh, price); runLow = Math.Min(runLow, price); }
+                    runCount++;
+                    previousPrice = price;
+                }
+                else previousPrice = double.NaN;
+            }
+        }
 
         #region OnRender
         protected override void OnRender(ChartControl chartControl, ChartScale chartScale)
@@ -1243,7 +1412,7 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
 
                 // Faded variants for all border brushes
                 DXBrush usedBorderBrush = borderBrush;
-                DXBrush usedAbsorption = absorptionBorderBrush;
+                DXBrush usedDomPressure = domPressureBorderBrush;
                 DXBrush usedSweep = sweepBorderBrush;
                 DXBrush usedExhaustion = exhaustionBorderBrush;
                 DXBrush usedStackedBid = stackedBidBorderBrush;
@@ -1252,7 +1421,7 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                 if (drawBorders && borderAlpha < 0.999f)
                 {
                     usedBorderBrush = GetFadedBrush(cachedBorder, borderAlpha, ref fadedBorderBrush, ref cachedFadedBorderAlpha, ref cachedFadedBorderColor);
-                    if (absorptionBorderBrush != null) usedAbsorption = GetFadedBrush(cachedAbsorptionBorder, borderAlpha, ref fadedAbsorptionBorderBrush, ref cachedFadedAbsorptionAlpha, ref cachedFadedAbsorptionColor);
+                    if (domPressureBorderBrush != null) usedDomPressure = GetFadedBrush(cachedDomPressureBorder, borderAlpha, ref fadedDomPressureBorderBrush, ref cachedFadedDomPressureAlpha, ref cachedFadedDomPressureColor);
                     if (sweepBorderBrush != null) usedSweep = GetFadedBrush(cachedSweepBorder, borderAlpha, ref fadedSweepBorderBrush, ref cachedFadedSweepAlpha, ref cachedFadedSweepColor);
                     if (exhaustionBorderBrush != null) usedExhaustion = GetFadedBrush(cachedExhaustionBorder, borderAlpha, ref fadedExhaustionBorderBrush, ref cachedFadedExhaustionAlpha, ref cachedFadedExhaustionColor);
                     if (stackedBidBorderBrush != null) usedStackedBid = GetFadedBrush(cachedStackedBidBorder, borderAlpha, ref fadedStackedBidBorderBrush, ref cachedFadedStackedBidAlpha, ref cachedFadedStackedBidColor);
@@ -1268,6 +1437,29 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                 DateTime barTime = Time.GetValueAt(i);
                 List<double> prices = new List<double>(tickDict.Keys);
                 prices.Sort((a, b) => b.CompareTo(a));
+
+                // Draw translucent stacked-imbalance zones before the footprint cells.
+                if (ShowStackedImbalance && ShowStackedImbalanceZones && sigMap != null
+                    && stackedBullishZoneBrush != null && stackedBearishZoneBrush != null)
+                    DrawStackedImbalanceZones(chartControl, chartScale, panel, i, barX, barSpacing, prices, sigMap, tickSize);
+
+                // Candle POC: the price level with the greatest combined bid + ask volume.
+                double candlePocPrice = double.NaN;
+                long candlePocVolume = long.MinValue;
+                if (ShowCandlePOC)
+                {
+                    for (int pocIndex = 0; pocIndex < prices.Count; pocIndex++)
+                    {
+                        double candidatePrice = prices[pocIndex];
+                        TickVolume candidateVolume = tickDict[candidatePrice];
+                        long candidateTotal = candidateVolume.BuyVolume + candidateVolume.SellVolume;
+                        if (candidateTotal > candlePocVolume)
+                        {
+                            candlePocVolume = candidateTotal;
+                            candlePocPrice = candidatePrice;
+                        }
+                    }
+                }
 
                 if (combineAbove == 0)
                 {
@@ -1307,11 +1499,16 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
 
                         RenderTarget.FillRectangle(buyRect, buyFill);
                         if (drawBorders) RenderTarget.DrawRectangle(buyRect, usedBorderBrush, BorderWidth);
+                        if (ShowCandlePOC && candlePocBorderBrush != null && Math.Abs(price - candlePocPrice) < tickSize * 0.25)
+                        {
+                            RenderTarget.DrawRectangle(sellRect, candlePocBorderBrush, CandlePocBorderWidth);
+                            RenderTarget.DrawRectangle(buyRect, candlePocBorderBrush, CandlePocBorderWidth);
+                        }
                         if (!hideColumnText) RenderTarget.DrawText(tv.BuyVolume.ToString(), cachedFont, buyRect, buyNumberBrush);
 
                         // Signals at this level
                         if (hasSignals) DrawSignals(sig, buyRect, sellRect, drawBorders,
-                            usedAbsorption, usedSweep, usedExhaustion, usedStackedBid, usedStackedAsk);
+                            usedDomPressure, usedSweep, usedExhaustion, usedStackedBid, usedStackedAsk);
                     }
                 }
                 else
@@ -1377,6 +1574,14 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
 
                             RenderTarget.FillRectangle(buyRect, buyFill);
                             if (drawBorders) RenderTarget.DrawRectangle(buyRect, usedBorderBrush, BorderWidth);
+                            bool containsCandlePoc = ShowCandlePOC && !double.IsNaN(candlePocPrice)
+                                && candlePocPrice >= bottomPrice - tickSize * 0.25
+                                && candlePocPrice <= topPrice + tickSize * 0.25;
+                            if (containsCandlePoc && candlePocBorderBrush != null)
+                            {
+                                RenderTarget.DrawRectangle(sellRect, candlePocBorderBrush, CandlePocBorderWidth);
+                                RenderTarget.DrawRectangle(buyRect, candlePocBorderBrush, CandlePocBorderWidth);
+                            }
                             if (!hideColumnText) RenderTarget.DrawText(sumBuy.ToString(), cachedFont, buyRect,
                                 anyStkAsk && stackedAskBgBrush != null ? stackedAskBgBrush : buyTextBrush);
 
@@ -1387,14 +1592,14 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                                 BidStackedImbalance = anyStkBid, AskStackedImbalance = anyStkAsk
                             };
                             DrawSignals(combined, buyRect, sellRect, drawBorders,
-                                usedAbsorption, usedSweep, usedExhaustion, usedStackedBid, usedStackedAsk);
+                                usedDomPressure, usedSweep, usedExhaustion, usedStackedBid, usedStackedAsk);
                         }
 
                         idx = endIdx + 1;
                     }
                 }
 
-                // Summary: Volume, Delta, Delta %, then optional Sweep / Exhaustion tags.
+                // Summary: Volume, Delta, and Delta %.
                 if (summary != null && !hideSummary)
                 {
                     bool isBullish = Close.GetValueAt(i) >= Open.GetValueAt(i);
@@ -1429,19 +1634,7 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                                               : deltaPercent < 0 ? deltaNegativeBrush
                                               : deltaZeroBrush;
 
-                    bool hasSweep = false;
-                    if (sigMap != null)
-                    {
-                        foreach (TickSignals signal in sigMap.Values)
-                        {
-                            if (signal.BidSwept || signal.AskSwept) hasSweep = true;
-                            if ((!ShowSweep || hasSweep)) break;
-                        }
-                    }
-
-                    int exhaustionLines = ShowExhaustion ? ((summary.BuyerExhausted ? 1 : 0) + (summary.SellerExhausted ? 1 : 0)) : 0;
-                    int extraLines = (ShowSweep && hasSweep ? 1 : 0) + exhaustionLines;
-                    int totalLines = 3 + extraLines;
+                    int totalLines = 3;
                     float offset = SummaryVerticalOffset;
                     float labelY = isBullish ? lowY + offset : highY - (lineHeight * totalLines) - offset;
 
@@ -1453,28 +1646,6 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                     RenderTarget.DrawText(deltaText, cachedSummaryFont, deltaRect, deltaBrush);
                     RenderTarget.DrawText(deltaPercentText, cachedSummaryFont, deltaPercentRect, deltaPercentBrush);
 
-                    int nextLine = 3;
-                    if (ShowSweep && hasSweep && sweepBgBrush != null)
-                    {
-                        RectangleF sweepRect = new RectangleF(barX - labelWidth / 2f, labelY + lineHeight * nextLine, labelWidth, lineHeight);
-                        RenderTarget.DrawText("SWP", cachedSummaryFont, sweepRect, sweepBgBrush);
-                        nextLine++;
-                    }
-                    if (ShowExhaustion)
-                    {
-                        if (summary.BuyerExhausted)
-                        {
-                            RectangleF exhaustionRect = new RectangleF(barX - labelWidth / 2f, labelY + lineHeight * nextLine, labelWidth, lineHeight);
-                            RenderTarget.DrawText("EXH+", cachedSummaryFont, exhaustionRect, exhaustionBgBrush ?? volumeTextBrush);
-                            nextLine++;
-                        }
-                        if (summary.SellerExhausted)
-                        {
-                            RectangleF exhaustionRect = new RectangleF(barX - labelWidth / 2f, labelY + lineHeight * nextLine, labelWidth, lineHeight);
-                            RenderTarget.DrawText("EXH-", cachedSummaryFont, exhaustionRect, exhaustionBgBrush ?? volumeTextBrush);
-                            nextLine++;
-                        }
-                    }
 
 
                 }
@@ -1483,21 +1654,21 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
 
         // Draw all per-level signals over the given buy/sell rects
         private void DrawSignals(TickSignals sig, RectangleF buyRect, RectangleF sellRect, bool drawBorders,
-            DXBrush absorptionBorder, DXBrush sweepBorder, DXBrush exhaustionBorder,
+            DXBrush domPressureBorder, DXBrush sweepBorder, DXBrush exhaustionBorder,
             DXBrush stackedBidBorder, DXBrush stackedAskBorder)
         {
-            // ABSORPTION (restored to original per-level border/background behavior)
-            if (ShowAbsorption && (sig.BidAbsorbed || sig.AskAbsorbed))
+            // DOM PRESSURE (original per-level border/background behavior)
+            if (ShowDomPressure && (sig.BidAbsorbed || sig.AskAbsorbed))
             {
-                if (absorptionBgHasAlpha && absorptionBgBrush != null)
+                if (domPressureBgHasAlpha && domPressureBgBrush != null)
                 {
-                    RenderTarget.FillRectangle(buyRect, absorptionBgBrush);
-                    RenderTarget.FillRectangle(sellRect, absorptionBgBrush);
+                    RenderTarget.FillRectangle(buyRect, domPressureBgBrush);
+                    RenderTarget.FillRectangle(sellRect, domPressureBgBrush);
                 }
-                if (drawBorders && absorptionBorder != null)
+                if (drawBorders && domPressureBorder != null)
                 {
-                    RenderTarget.DrawRectangle(buyRect, absorptionBorder, AbsorptionBorderWidth);
-                    RenderTarget.DrawRectangle(sellRect, absorptionBorder, AbsorptionBorderWidth);
+                    RenderTarget.DrawRectangle(buyRect, domPressureBorder, DomPressureBorderWidth);
+                    RenderTarget.DrawRectangle(sellRect, domPressureBorder, DomPressureBorderWidth);
                 }
             }
 
@@ -1527,18 +1698,18 @@ namespace NinjaTrader.NinjaScript.Indicators
 	public partial class Indicator : NinjaTrader.Gui.NinjaScript.IndicatorRenderBase
 	{
 		private ASM_FootPrint[] cacheASM_FootPrint;
-		public ASM_FootPrint ASM_FootPrint(bool showFootprint, double barWidthRatio, int hideBelowBarSpacing, int fontSize, string fontFamily, int candleHorizontalGap, float borderWidth, int combineTicksAbove, int summaryFontSize, string summaryFontFamily, int summaryVerticalOffset, double hideSummaryBelowBarSpacingRatio, long cluster1Threshold, DateTime cluster1StartTime, DateTime cluster1EndTime, long cluster2Threshold, DateTime cluster2StartTime, DateTime cluster2EndTime, long cluster3Threshold, DateTime cluster3StartTime, DateTime cluster3EndTime, long cluster4Threshold, DateTime cluster4StartTime, DateTime cluster4EndTime, long cluster5Threshold, DateTime cluster5StartTime, DateTime cluster5EndTime, bool useAutoClusters, double autoClusterRvolThreshold, int rvolAveragePeriod, bool showAbsorption, double absorptionPercent, int absorptionDepth, long absorptionMinVolume, float absorptionBorderWidth, bool showSweep, long sweepLowVolumeThreshold, int sweepMinConsecutiveLevels, float sweepBorderWidth, bool showExhaustion, long exhaustionVolumeThreshold, int exhaustionRangeTicks, double exhaustionAllowedExtensionTicks, bool showStackedImbalance, double stackedImbalanceRatio, int stackedImbalanceMinLevels, float stackedImbalanceBorderWidth)
+		public ASM_FootPrint ASM_FootPrint(bool showFootprint, double barWidthRatio, int hideBelowBarSpacing, int fontSize, string fontFamily, int candleHorizontalGap, float borderWidth, int combineTicksAbove, bool showCandlePOC, float candlePocBorderWidth, int summaryFontSize, string summaryFontFamily, int summaryVerticalOffset, double hideSummaryBelowBarSpacingRatio, long cluster1Threshold, DateTime cluster1StartTime, DateTime cluster1EndTime, long cluster2Threshold, DateTime cluster2StartTime, DateTime cluster2EndTime, long cluster3Threshold, DateTime cluster3StartTime, DateTime cluster3EndTime, long cluster4Threshold, DateTime cluster4StartTime, DateTime cluster4EndTime, long cluster5Threshold, DateTime cluster5StartTime, DateTime cluster5EndTime, bool useAutoClusters, double autoClusterRvolThreshold, int rvolAveragePeriod, bool showDomPressure, double domPressurePercent, int domPressureDepth, long domPressureMinVolume, float domPressureBorderWidth, bool showSweep, long sweepLowVolumeThreshold, int sweepMinConsecutiveLevels, float sweepBorderWidth, bool showExhaustion, long exhaustionVolumeThreshold, int exhaustionRangeTicks, float exhaustionBorderWidth, double exhaustionAllowedExtensionTicks, bool showStackedImbalance, double stackedImbalanceRatio, int stackedImbalanceMinLevels, float stackedImbalanceBorderWidth)
 		{
-			return ASM_FootPrint(Input, showFootprint, barWidthRatio, hideBelowBarSpacing, fontSize, fontFamily, candleHorizontalGap, borderWidth, combineTicksAbove, summaryFontSize, summaryFontFamily, summaryVerticalOffset, hideSummaryBelowBarSpacingRatio, cluster1Threshold, cluster1StartTime, cluster1EndTime, cluster2Threshold, cluster2StartTime, cluster2EndTime, cluster3Threshold, cluster3StartTime, cluster3EndTime, cluster4Threshold, cluster4StartTime, cluster4EndTime, cluster5Threshold, cluster5StartTime, cluster5EndTime, useAutoClusters, autoClusterRvolThreshold, rvolAveragePeriod, showAbsorption, absorptionPercent, absorptionDepth, absorptionMinVolume, absorptionBorderWidth, showSweep, sweepLowVolumeThreshold, sweepMinConsecutiveLevels, sweepBorderWidth, showExhaustion, exhaustionVolumeThreshold, exhaustionRangeTicks, exhaustionAllowedExtensionTicks, showStackedImbalance, stackedImbalanceRatio, stackedImbalanceMinLevels, stackedImbalanceBorderWidth);
+			return ASM_FootPrint(Input, showFootprint, barWidthRatio, hideBelowBarSpacing, fontSize, fontFamily, candleHorizontalGap, borderWidth, combineTicksAbove, showCandlePOC, candlePocBorderWidth, summaryFontSize, summaryFontFamily, summaryVerticalOffset, hideSummaryBelowBarSpacingRatio, cluster1Threshold, cluster1StartTime, cluster1EndTime, cluster2Threshold, cluster2StartTime, cluster2EndTime, cluster3Threshold, cluster3StartTime, cluster3EndTime, cluster4Threshold, cluster4StartTime, cluster4EndTime, cluster5Threshold, cluster5StartTime, cluster5EndTime, useAutoClusters, autoClusterRvolThreshold, rvolAveragePeriod, showDomPressure, domPressurePercent, domPressureDepth, domPressureMinVolume, domPressureBorderWidth, showSweep, sweepLowVolumeThreshold, sweepMinConsecutiveLevels, sweepBorderWidth, showExhaustion, exhaustionVolumeThreshold, exhaustionRangeTicks, exhaustionBorderWidth, exhaustionAllowedExtensionTicks, showStackedImbalance, stackedImbalanceRatio, stackedImbalanceMinLevels, stackedImbalanceBorderWidth);
 		}
 
-		public ASM_FootPrint ASM_FootPrint(ISeries<double> input, bool showFootprint, double barWidthRatio, int hideBelowBarSpacing, int fontSize, string fontFamily, int candleHorizontalGap, float borderWidth, int combineTicksAbove, int summaryFontSize, string summaryFontFamily, int summaryVerticalOffset, double hideSummaryBelowBarSpacingRatio, long cluster1Threshold, DateTime cluster1StartTime, DateTime cluster1EndTime, long cluster2Threshold, DateTime cluster2StartTime, DateTime cluster2EndTime, long cluster3Threshold, DateTime cluster3StartTime, DateTime cluster3EndTime, long cluster4Threshold, DateTime cluster4StartTime, DateTime cluster4EndTime, long cluster5Threshold, DateTime cluster5StartTime, DateTime cluster5EndTime, bool useAutoClusters, double autoClusterRvolThreshold, int rvolAveragePeriod, bool showAbsorption, double absorptionPercent, int absorptionDepth, long absorptionMinVolume, float absorptionBorderWidth, bool showSweep, long sweepLowVolumeThreshold, int sweepMinConsecutiveLevels, float sweepBorderWidth, bool showExhaustion, long exhaustionVolumeThreshold, int exhaustionRangeTicks, double exhaustionAllowedExtensionTicks, bool showStackedImbalance, double stackedImbalanceRatio, int stackedImbalanceMinLevels, float stackedImbalanceBorderWidth)
+		public ASM_FootPrint ASM_FootPrint(ISeries<double> input, bool showFootprint, double barWidthRatio, int hideBelowBarSpacing, int fontSize, string fontFamily, int candleHorizontalGap, float borderWidth, int combineTicksAbove, bool showCandlePOC, float candlePocBorderWidth, int summaryFontSize, string summaryFontFamily, int summaryVerticalOffset, double hideSummaryBelowBarSpacingRatio, long cluster1Threshold, DateTime cluster1StartTime, DateTime cluster1EndTime, long cluster2Threshold, DateTime cluster2StartTime, DateTime cluster2EndTime, long cluster3Threshold, DateTime cluster3StartTime, DateTime cluster3EndTime, long cluster4Threshold, DateTime cluster4StartTime, DateTime cluster4EndTime, long cluster5Threshold, DateTime cluster5StartTime, DateTime cluster5EndTime, bool useAutoClusters, double autoClusterRvolThreshold, int rvolAveragePeriod, bool showDomPressure, double domPressurePercent, int domPressureDepth, long domPressureMinVolume, float domPressureBorderWidth, bool showSweep, long sweepLowVolumeThreshold, int sweepMinConsecutiveLevels, float sweepBorderWidth, bool showExhaustion, long exhaustionVolumeThreshold, int exhaustionRangeTicks, float exhaustionBorderWidth, double exhaustionAllowedExtensionTicks, bool showStackedImbalance, double stackedImbalanceRatio, int stackedImbalanceMinLevels, float stackedImbalanceBorderWidth)
 		{
 			if (cacheASM_FootPrint != null)
 				for (int idx = 0; idx < cacheASM_FootPrint.Length; idx++)
-					if (cacheASM_FootPrint[idx] != null && cacheASM_FootPrint[idx].ShowFootprint == showFootprint && cacheASM_FootPrint[idx].BarWidthRatio == barWidthRatio && cacheASM_FootPrint[idx].HideBelowBarSpacing == hideBelowBarSpacing && cacheASM_FootPrint[idx].FontSize == fontSize && cacheASM_FootPrint[idx].FontFamily == fontFamily && cacheASM_FootPrint[idx].CandleHorizontalGap == candleHorizontalGap && cacheASM_FootPrint[idx].BorderWidth == borderWidth && cacheASM_FootPrint[idx].CombineTicksAbove == combineTicksAbove && cacheASM_FootPrint[idx].SummaryFontSize == summaryFontSize && cacheASM_FootPrint[idx].SummaryFontFamily == summaryFontFamily && cacheASM_FootPrint[idx].SummaryVerticalOffset == summaryVerticalOffset && cacheASM_FootPrint[idx].HideSummaryBelowBarSpacingRatio == hideSummaryBelowBarSpacingRatio && cacheASM_FootPrint[idx].Cluster1Threshold == cluster1Threshold && cacheASM_FootPrint[idx].Cluster1StartTime == cluster1StartTime && cacheASM_FootPrint[idx].Cluster1EndTime == cluster1EndTime && cacheASM_FootPrint[idx].Cluster2Threshold == cluster2Threshold && cacheASM_FootPrint[idx].Cluster2StartTime == cluster2StartTime && cacheASM_FootPrint[idx].Cluster2EndTime == cluster2EndTime && cacheASM_FootPrint[idx].Cluster3Threshold == cluster3Threshold && cacheASM_FootPrint[idx].Cluster3StartTime == cluster3StartTime && cacheASM_FootPrint[idx].Cluster3EndTime == cluster3EndTime && cacheASM_FootPrint[idx].Cluster4Threshold == cluster4Threshold && cacheASM_FootPrint[idx].Cluster4StartTime == cluster4StartTime && cacheASM_FootPrint[idx].Cluster4EndTime == cluster4EndTime && cacheASM_FootPrint[idx].Cluster5Threshold == cluster5Threshold && cacheASM_FootPrint[idx].Cluster5StartTime == cluster5StartTime && cacheASM_FootPrint[idx].Cluster5EndTime == cluster5EndTime && cacheASM_FootPrint[idx].UseAutoClusters == useAutoClusters && cacheASM_FootPrint[idx].AutoClusterRvolThreshold == autoClusterRvolThreshold && cacheASM_FootPrint[idx].RvolAveragePeriod == rvolAveragePeriod && cacheASM_FootPrint[idx].ShowAbsorption == showAbsorption && cacheASM_FootPrint[idx].AbsorptionPercent == absorptionPercent && cacheASM_FootPrint[idx].AbsorptionDepth == absorptionDepth && cacheASM_FootPrint[idx].AbsorptionMinVolume == absorptionMinVolume && cacheASM_FootPrint[idx].AbsorptionBorderWidth == absorptionBorderWidth && cacheASM_FootPrint[idx].ShowSweep == showSweep && cacheASM_FootPrint[idx].SweepLowVolumeThreshold == sweepLowVolumeThreshold && cacheASM_FootPrint[idx].SweepMinConsecutiveLevels == sweepMinConsecutiveLevels && cacheASM_FootPrint[idx].SweepBorderWidth == sweepBorderWidth && cacheASM_FootPrint[idx].ShowExhaustion == showExhaustion && cacheASM_FootPrint[idx].ExhaustionVolumeThreshold == exhaustionVolumeThreshold && cacheASM_FootPrint[idx].ExhaustionRangeTicks == exhaustionRangeTicks && cacheASM_FootPrint[idx].ExhaustionAllowedExtensionTicks == exhaustionAllowedExtensionTicks && cacheASM_FootPrint[idx].ShowStackedImbalance == showStackedImbalance && cacheASM_FootPrint[idx].StackedImbalanceRatio == stackedImbalanceRatio && cacheASM_FootPrint[idx].StackedImbalanceMinLevels == stackedImbalanceMinLevels && cacheASM_FootPrint[idx].StackedImbalanceBorderWidth == stackedImbalanceBorderWidth && cacheASM_FootPrint[idx].EqualsInput(input))
+					if (cacheASM_FootPrint[idx] != null && cacheASM_FootPrint[idx].ShowFootprint == showFootprint && cacheASM_FootPrint[idx].BarWidthRatio == barWidthRatio && cacheASM_FootPrint[idx].HideBelowBarSpacing == hideBelowBarSpacing && cacheASM_FootPrint[idx].FontSize == fontSize && cacheASM_FootPrint[idx].FontFamily == fontFamily && cacheASM_FootPrint[idx].CandleHorizontalGap == candleHorizontalGap && cacheASM_FootPrint[idx].BorderWidth == borderWidth && cacheASM_FootPrint[idx].CombineTicksAbove == combineTicksAbove && cacheASM_FootPrint[idx].ShowCandlePOC == showCandlePOC && cacheASM_FootPrint[idx].CandlePocBorderWidth == candlePocBorderWidth && cacheASM_FootPrint[idx].SummaryFontSize == summaryFontSize && cacheASM_FootPrint[idx].SummaryFontFamily == summaryFontFamily && cacheASM_FootPrint[idx].SummaryVerticalOffset == summaryVerticalOffset && cacheASM_FootPrint[idx].HideSummaryBelowBarSpacingRatio == hideSummaryBelowBarSpacingRatio && cacheASM_FootPrint[idx].Cluster1Threshold == cluster1Threshold && cacheASM_FootPrint[idx].Cluster1StartTime == cluster1StartTime && cacheASM_FootPrint[idx].Cluster1EndTime == cluster1EndTime && cacheASM_FootPrint[idx].Cluster2Threshold == cluster2Threshold && cacheASM_FootPrint[idx].Cluster2StartTime == cluster2StartTime && cacheASM_FootPrint[idx].Cluster2EndTime == cluster2EndTime && cacheASM_FootPrint[idx].Cluster3Threshold == cluster3Threshold && cacheASM_FootPrint[idx].Cluster3StartTime == cluster3StartTime && cacheASM_FootPrint[idx].Cluster3EndTime == cluster3EndTime && cacheASM_FootPrint[idx].Cluster4Threshold == cluster4Threshold && cacheASM_FootPrint[idx].Cluster4StartTime == cluster4StartTime && cacheASM_FootPrint[idx].Cluster4EndTime == cluster4EndTime && cacheASM_FootPrint[idx].Cluster5Threshold == cluster5Threshold && cacheASM_FootPrint[idx].Cluster5StartTime == cluster5StartTime && cacheASM_FootPrint[idx].Cluster5EndTime == cluster5EndTime && cacheASM_FootPrint[idx].UseAutoClusters == useAutoClusters && cacheASM_FootPrint[idx].AutoClusterRvolThreshold == autoClusterRvolThreshold && cacheASM_FootPrint[idx].RvolAveragePeriod == rvolAveragePeriod && cacheASM_FootPrint[idx].ShowDomPressure == showDomPressure && cacheASM_FootPrint[idx].DomPressurePercent == domPressurePercent && cacheASM_FootPrint[idx].DomPressureDepth == domPressureDepth && cacheASM_FootPrint[idx].DomPressureMinVolume == domPressureMinVolume && cacheASM_FootPrint[idx].DomPressureBorderWidth == domPressureBorderWidth && cacheASM_FootPrint[idx].ShowSweep == showSweep && cacheASM_FootPrint[idx].SweepLowVolumeThreshold == sweepLowVolumeThreshold && cacheASM_FootPrint[idx].SweepMinConsecutiveLevels == sweepMinConsecutiveLevels && cacheASM_FootPrint[idx].SweepBorderWidth == sweepBorderWidth && cacheASM_FootPrint[idx].ShowExhaustion == showExhaustion && cacheASM_FootPrint[idx].ExhaustionVolumeThreshold == exhaustionVolumeThreshold && cacheASM_FootPrint[idx].ExhaustionRangeTicks == exhaustionRangeTicks && cacheASM_FootPrint[idx].ExhaustionBorderWidth == exhaustionBorderWidth && cacheASM_FootPrint[idx].ExhaustionAllowedExtensionTicks == exhaustionAllowedExtensionTicks && cacheASM_FootPrint[idx].ShowStackedImbalance == showStackedImbalance && cacheASM_FootPrint[idx].StackedImbalanceRatio == stackedImbalanceRatio && cacheASM_FootPrint[idx].StackedImbalanceMinLevels == stackedImbalanceMinLevels && cacheASM_FootPrint[idx].StackedImbalanceBorderWidth == stackedImbalanceBorderWidth && cacheASM_FootPrint[idx].EqualsInput(input))
 						return cacheASM_FootPrint[idx];
-			return CacheIndicator<ASM_FootPrint>(new ASM_FootPrint(){ ShowFootprint = showFootprint, BarWidthRatio = barWidthRatio, HideBelowBarSpacing = hideBelowBarSpacing, FontSize = fontSize, FontFamily = fontFamily, CandleHorizontalGap = candleHorizontalGap, BorderWidth = borderWidth, CombineTicksAbove = combineTicksAbove, SummaryFontSize = summaryFontSize, SummaryFontFamily = summaryFontFamily, SummaryVerticalOffset = summaryVerticalOffset, HideSummaryBelowBarSpacingRatio = hideSummaryBelowBarSpacingRatio, Cluster1Threshold = cluster1Threshold, Cluster1StartTime = cluster1StartTime, Cluster1EndTime = cluster1EndTime, Cluster2Threshold = cluster2Threshold, Cluster2StartTime = cluster2StartTime, Cluster2EndTime = cluster2EndTime, Cluster3Threshold = cluster3Threshold, Cluster3StartTime = cluster3StartTime, Cluster3EndTime = cluster3EndTime, Cluster4Threshold = cluster4Threshold, Cluster4StartTime = cluster4StartTime, Cluster4EndTime = cluster4EndTime, Cluster5Threshold = cluster5Threshold, Cluster5StartTime = cluster5StartTime, Cluster5EndTime = cluster5EndTime, UseAutoClusters = useAutoClusters, AutoClusterRvolThreshold = autoClusterRvolThreshold, RvolAveragePeriod = rvolAveragePeriod, ShowAbsorption = showAbsorption, AbsorptionPercent = absorptionPercent, AbsorptionDepth = absorptionDepth, AbsorptionMinVolume = absorptionMinVolume, AbsorptionBorderWidth = absorptionBorderWidth, ShowSweep = showSweep, SweepLowVolumeThreshold = sweepLowVolumeThreshold, SweepMinConsecutiveLevels = sweepMinConsecutiveLevels, SweepBorderWidth = sweepBorderWidth, ShowExhaustion = showExhaustion, ExhaustionVolumeThreshold = exhaustionVolumeThreshold, ExhaustionRangeTicks = exhaustionRangeTicks, ExhaustionAllowedExtensionTicks = exhaustionAllowedExtensionTicks, ShowStackedImbalance = showStackedImbalance, StackedImbalanceRatio = stackedImbalanceRatio, StackedImbalanceMinLevels = stackedImbalanceMinLevels, StackedImbalanceBorderWidth = stackedImbalanceBorderWidth }, input, ref cacheASM_FootPrint);
+			return CacheIndicator<ASM_FootPrint>(new ASM_FootPrint(){ ShowFootprint = showFootprint, BarWidthRatio = barWidthRatio, HideBelowBarSpacing = hideBelowBarSpacing, FontSize = fontSize, FontFamily = fontFamily, CandleHorizontalGap = candleHorizontalGap, BorderWidth = borderWidth, CombineTicksAbove = combineTicksAbove, ShowCandlePOC = showCandlePOC, CandlePocBorderWidth = candlePocBorderWidth, SummaryFontSize = summaryFontSize, SummaryFontFamily = summaryFontFamily, SummaryVerticalOffset = summaryVerticalOffset, HideSummaryBelowBarSpacingRatio = hideSummaryBelowBarSpacingRatio, Cluster1Threshold = cluster1Threshold, Cluster1StartTime = cluster1StartTime, Cluster1EndTime = cluster1EndTime, Cluster2Threshold = cluster2Threshold, Cluster2StartTime = cluster2StartTime, Cluster2EndTime = cluster2EndTime, Cluster3Threshold = cluster3Threshold, Cluster3StartTime = cluster3StartTime, Cluster3EndTime = cluster3EndTime, Cluster4Threshold = cluster4Threshold, Cluster4StartTime = cluster4StartTime, Cluster4EndTime = cluster4EndTime, Cluster5Threshold = cluster5Threshold, Cluster5StartTime = cluster5StartTime, Cluster5EndTime = cluster5EndTime, UseAutoClusters = useAutoClusters, AutoClusterRvolThreshold = autoClusterRvolThreshold, RvolAveragePeriod = rvolAveragePeriod, ShowDomPressure = showDomPressure, DomPressurePercent = domPressurePercent, DomPressureDepth = domPressureDepth, DomPressureMinVolume = domPressureMinVolume, DomPressureBorderWidth = domPressureBorderWidth, ShowSweep = showSweep, SweepLowVolumeThreshold = sweepLowVolumeThreshold, SweepMinConsecutiveLevels = sweepMinConsecutiveLevels, SweepBorderWidth = sweepBorderWidth, ShowExhaustion = showExhaustion, ExhaustionVolumeThreshold = exhaustionVolumeThreshold, ExhaustionRangeTicks = exhaustionRangeTicks, ExhaustionBorderWidth = exhaustionBorderWidth, ExhaustionAllowedExtensionTicks = exhaustionAllowedExtensionTicks, ShowStackedImbalance = showStackedImbalance, StackedImbalanceRatio = stackedImbalanceRatio, StackedImbalanceMinLevels = stackedImbalanceMinLevels, StackedImbalanceBorderWidth = stackedImbalanceBorderWidth }, input, ref cacheASM_FootPrint);
 		}
 	}
 }
@@ -1547,14 +1718,14 @@ namespace NinjaTrader.NinjaScript.MarketAnalyzerColumns
 {
 	public partial class MarketAnalyzerColumn : MarketAnalyzerColumnBase
 	{
-		public Indicators.ASM_FootPrint ASM_FootPrint(bool showFootprint, double barWidthRatio, int hideBelowBarSpacing, int fontSize, string fontFamily, int candleHorizontalGap, float borderWidth, int combineTicksAbove, int summaryFontSize, string summaryFontFamily, int summaryVerticalOffset, double hideSummaryBelowBarSpacingRatio, long cluster1Threshold, DateTime cluster1StartTime, DateTime cluster1EndTime, long cluster2Threshold, DateTime cluster2StartTime, DateTime cluster2EndTime, long cluster3Threshold, DateTime cluster3StartTime, DateTime cluster3EndTime, long cluster4Threshold, DateTime cluster4StartTime, DateTime cluster4EndTime, long cluster5Threshold, DateTime cluster5StartTime, DateTime cluster5EndTime, bool useAutoClusters, double autoClusterRvolThreshold, int rvolAveragePeriod, bool showAbsorption, double absorptionPercent, int absorptionDepth, long absorptionMinVolume, float absorptionBorderWidth, bool showSweep, long sweepLowVolumeThreshold, int sweepMinConsecutiveLevels, float sweepBorderWidth, bool showExhaustion, long exhaustionVolumeThreshold, int exhaustionRangeTicks, double exhaustionAllowedExtensionTicks, bool showStackedImbalance, double stackedImbalanceRatio, int stackedImbalanceMinLevels, float stackedImbalanceBorderWidth)
+		public Indicators.ASM_FootPrint ASM_FootPrint(bool showFootprint, double barWidthRatio, int hideBelowBarSpacing, int fontSize, string fontFamily, int candleHorizontalGap, float borderWidth, int combineTicksAbove, bool showCandlePOC, float candlePocBorderWidth, int summaryFontSize, string summaryFontFamily, int summaryVerticalOffset, double hideSummaryBelowBarSpacingRatio, long cluster1Threshold, DateTime cluster1StartTime, DateTime cluster1EndTime, long cluster2Threshold, DateTime cluster2StartTime, DateTime cluster2EndTime, long cluster3Threshold, DateTime cluster3StartTime, DateTime cluster3EndTime, long cluster4Threshold, DateTime cluster4StartTime, DateTime cluster4EndTime, long cluster5Threshold, DateTime cluster5StartTime, DateTime cluster5EndTime, bool useAutoClusters, double autoClusterRvolThreshold, int rvolAveragePeriod, bool showDomPressure, double domPressurePercent, int domPressureDepth, long domPressureMinVolume, float domPressureBorderWidth, bool showSweep, long sweepLowVolumeThreshold, int sweepMinConsecutiveLevels, float sweepBorderWidth, bool showExhaustion, long exhaustionVolumeThreshold, int exhaustionRangeTicks, float exhaustionBorderWidth, double exhaustionAllowedExtensionTicks, bool showStackedImbalance, double stackedImbalanceRatio, int stackedImbalanceMinLevels, float stackedImbalanceBorderWidth)
 		{
-			return indicator.ASM_FootPrint(Input, showFootprint, barWidthRatio, hideBelowBarSpacing, fontSize, fontFamily, candleHorizontalGap, borderWidth, combineTicksAbove, summaryFontSize, summaryFontFamily, summaryVerticalOffset, hideSummaryBelowBarSpacingRatio, cluster1Threshold, cluster1StartTime, cluster1EndTime, cluster2Threshold, cluster2StartTime, cluster2EndTime, cluster3Threshold, cluster3StartTime, cluster3EndTime, cluster4Threshold, cluster4StartTime, cluster4EndTime, cluster5Threshold, cluster5StartTime, cluster5EndTime, useAutoClusters, autoClusterRvolThreshold, rvolAveragePeriod, showAbsorption, absorptionPercent, absorptionDepth, absorptionMinVolume, absorptionBorderWidth, showSweep, sweepLowVolumeThreshold, sweepMinConsecutiveLevels, sweepBorderWidth, showExhaustion, exhaustionVolumeThreshold, exhaustionRangeTicks, exhaustionAllowedExtensionTicks, showStackedImbalance, stackedImbalanceRatio, stackedImbalanceMinLevels, stackedImbalanceBorderWidth);
+			return indicator.ASM_FootPrint(Input, showFootprint, barWidthRatio, hideBelowBarSpacing, fontSize, fontFamily, candleHorizontalGap, borderWidth, combineTicksAbove, showCandlePOC, candlePocBorderWidth, summaryFontSize, summaryFontFamily, summaryVerticalOffset, hideSummaryBelowBarSpacingRatio, cluster1Threshold, cluster1StartTime, cluster1EndTime, cluster2Threshold, cluster2StartTime, cluster2EndTime, cluster3Threshold, cluster3StartTime, cluster3EndTime, cluster4Threshold, cluster4StartTime, cluster4EndTime, cluster5Threshold, cluster5StartTime, cluster5EndTime, useAutoClusters, autoClusterRvolThreshold, rvolAveragePeriod, showDomPressure, domPressurePercent, domPressureDepth, domPressureMinVolume, domPressureBorderWidth, showSweep, sweepLowVolumeThreshold, sweepMinConsecutiveLevels, sweepBorderWidth, showExhaustion, exhaustionVolumeThreshold, exhaustionRangeTicks, exhaustionBorderWidth, exhaustionAllowedExtensionTicks, showStackedImbalance, stackedImbalanceRatio, stackedImbalanceMinLevels, stackedImbalanceBorderWidth);
 		}
 
-		public Indicators.ASM_FootPrint ASM_FootPrint(ISeries<double> input , bool showFootprint, double barWidthRatio, int hideBelowBarSpacing, int fontSize, string fontFamily, int candleHorizontalGap, float borderWidth, int combineTicksAbove, int summaryFontSize, string summaryFontFamily, int summaryVerticalOffset, double hideSummaryBelowBarSpacingRatio, long cluster1Threshold, DateTime cluster1StartTime, DateTime cluster1EndTime, long cluster2Threshold, DateTime cluster2StartTime, DateTime cluster2EndTime, long cluster3Threshold, DateTime cluster3StartTime, DateTime cluster3EndTime, long cluster4Threshold, DateTime cluster4StartTime, DateTime cluster4EndTime, long cluster5Threshold, DateTime cluster5StartTime, DateTime cluster5EndTime, bool useAutoClusters, double autoClusterRvolThreshold, int rvolAveragePeriod, bool showAbsorption, double absorptionPercent, int absorptionDepth, long absorptionMinVolume, float absorptionBorderWidth, bool showSweep, long sweepLowVolumeThreshold, int sweepMinConsecutiveLevels, float sweepBorderWidth, bool showExhaustion, long exhaustionVolumeThreshold, int exhaustionRangeTicks, double exhaustionAllowedExtensionTicks, bool showStackedImbalance, double stackedImbalanceRatio, int stackedImbalanceMinLevels, float stackedImbalanceBorderWidth)
+		public Indicators.ASM_FootPrint ASM_FootPrint(ISeries<double> input , bool showFootprint, double barWidthRatio, int hideBelowBarSpacing, int fontSize, string fontFamily, int candleHorizontalGap, float borderWidth, int combineTicksAbove, bool showCandlePOC, float candlePocBorderWidth, int summaryFontSize, string summaryFontFamily, int summaryVerticalOffset, double hideSummaryBelowBarSpacingRatio, long cluster1Threshold, DateTime cluster1StartTime, DateTime cluster1EndTime, long cluster2Threshold, DateTime cluster2StartTime, DateTime cluster2EndTime, long cluster3Threshold, DateTime cluster3StartTime, DateTime cluster3EndTime, long cluster4Threshold, DateTime cluster4StartTime, DateTime cluster4EndTime, long cluster5Threshold, DateTime cluster5StartTime, DateTime cluster5EndTime, bool useAutoClusters, double autoClusterRvolThreshold, int rvolAveragePeriod, bool showDomPressure, double domPressurePercent, int domPressureDepth, long domPressureMinVolume, float domPressureBorderWidth, bool showSweep, long sweepLowVolumeThreshold, int sweepMinConsecutiveLevels, float sweepBorderWidth, bool showExhaustion, long exhaustionVolumeThreshold, int exhaustionRangeTicks, float exhaustionBorderWidth, double exhaustionAllowedExtensionTicks, bool showStackedImbalance, double stackedImbalanceRatio, int stackedImbalanceMinLevels, float stackedImbalanceBorderWidth)
 		{
-			return indicator.ASM_FootPrint(input, showFootprint, barWidthRatio, hideBelowBarSpacing, fontSize, fontFamily, candleHorizontalGap, borderWidth, combineTicksAbove, summaryFontSize, summaryFontFamily, summaryVerticalOffset, hideSummaryBelowBarSpacingRatio, cluster1Threshold, cluster1StartTime, cluster1EndTime, cluster2Threshold, cluster2StartTime, cluster2EndTime, cluster3Threshold, cluster3StartTime, cluster3EndTime, cluster4Threshold, cluster4StartTime, cluster4EndTime, cluster5Threshold, cluster5StartTime, cluster5EndTime, useAutoClusters, autoClusterRvolThreshold, rvolAveragePeriod, showAbsorption, absorptionPercent, absorptionDepth, absorptionMinVolume, absorptionBorderWidth, showSweep, sweepLowVolumeThreshold, sweepMinConsecutiveLevels, sweepBorderWidth, showExhaustion, exhaustionVolumeThreshold, exhaustionRangeTicks, exhaustionAllowedExtensionTicks, showStackedImbalance, stackedImbalanceRatio, stackedImbalanceMinLevels, stackedImbalanceBorderWidth);
+			return indicator.ASM_FootPrint(input, showFootprint, barWidthRatio, hideBelowBarSpacing, fontSize, fontFamily, candleHorizontalGap, borderWidth, combineTicksAbove, showCandlePOC, candlePocBorderWidth, summaryFontSize, summaryFontFamily, summaryVerticalOffset, hideSummaryBelowBarSpacingRatio, cluster1Threshold, cluster1StartTime, cluster1EndTime, cluster2Threshold, cluster2StartTime, cluster2EndTime, cluster3Threshold, cluster3StartTime, cluster3EndTime, cluster4Threshold, cluster4StartTime, cluster4EndTime, cluster5Threshold, cluster5StartTime, cluster5EndTime, useAutoClusters, autoClusterRvolThreshold, rvolAveragePeriod, showDomPressure, domPressurePercent, domPressureDepth, domPressureMinVolume, domPressureBorderWidth, showSweep, sweepLowVolumeThreshold, sweepMinConsecutiveLevels, sweepBorderWidth, showExhaustion, exhaustionVolumeThreshold, exhaustionRangeTicks, exhaustionBorderWidth, exhaustionAllowedExtensionTicks, showStackedImbalance, stackedImbalanceRatio, stackedImbalanceMinLevels, stackedImbalanceBorderWidth);
 		}
 	}
 }
@@ -1563,14 +1734,14 @@ namespace NinjaTrader.NinjaScript.Strategies
 {
 	public partial class Strategy : NinjaTrader.Gui.NinjaScript.StrategyRenderBase
 	{
-		public Indicators.ASM_FootPrint ASM_FootPrint(bool showFootprint, double barWidthRatio, int hideBelowBarSpacing, int fontSize, string fontFamily, int candleHorizontalGap, float borderWidth, int combineTicksAbove, int summaryFontSize, string summaryFontFamily, int summaryVerticalOffset, double hideSummaryBelowBarSpacingRatio, long cluster1Threshold, DateTime cluster1StartTime, DateTime cluster1EndTime, long cluster2Threshold, DateTime cluster2StartTime, DateTime cluster2EndTime, long cluster3Threshold, DateTime cluster3StartTime, DateTime cluster3EndTime, long cluster4Threshold, DateTime cluster4StartTime, DateTime cluster4EndTime, long cluster5Threshold, DateTime cluster5StartTime, DateTime cluster5EndTime, bool useAutoClusters, double autoClusterRvolThreshold, int rvolAveragePeriod, bool showAbsorption, double absorptionPercent, int absorptionDepth, long absorptionMinVolume, float absorptionBorderWidth, bool showSweep, long sweepLowVolumeThreshold, int sweepMinConsecutiveLevels, float sweepBorderWidth, bool showExhaustion, long exhaustionVolumeThreshold, int exhaustionRangeTicks, double exhaustionAllowedExtensionTicks, bool showStackedImbalance, double stackedImbalanceRatio, int stackedImbalanceMinLevels, float stackedImbalanceBorderWidth)
+		public Indicators.ASM_FootPrint ASM_FootPrint(bool showFootprint, double barWidthRatio, int hideBelowBarSpacing, int fontSize, string fontFamily, int candleHorizontalGap, float borderWidth, int combineTicksAbove, bool showCandlePOC, float candlePocBorderWidth, int summaryFontSize, string summaryFontFamily, int summaryVerticalOffset, double hideSummaryBelowBarSpacingRatio, long cluster1Threshold, DateTime cluster1StartTime, DateTime cluster1EndTime, long cluster2Threshold, DateTime cluster2StartTime, DateTime cluster2EndTime, long cluster3Threshold, DateTime cluster3StartTime, DateTime cluster3EndTime, long cluster4Threshold, DateTime cluster4StartTime, DateTime cluster4EndTime, long cluster5Threshold, DateTime cluster5StartTime, DateTime cluster5EndTime, bool useAutoClusters, double autoClusterRvolThreshold, int rvolAveragePeriod, bool showDomPressure, double domPressurePercent, int domPressureDepth, long domPressureMinVolume, float domPressureBorderWidth, bool showSweep, long sweepLowVolumeThreshold, int sweepMinConsecutiveLevels, float sweepBorderWidth, bool showExhaustion, long exhaustionVolumeThreshold, int exhaustionRangeTicks, float exhaustionBorderWidth, double exhaustionAllowedExtensionTicks, bool showStackedImbalance, double stackedImbalanceRatio, int stackedImbalanceMinLevels, float stackedImbalanceBorderWidth)
 		{
-			return indicator.ASM_FootPrint(Input, showFootprint, barWidthRatio, hideBelowBarSpacing, fontSize, fontFamily, candleHorizontalGap, borderWidth, combineTicksAbove, summaryFontSize, summaryFontFamily, summaryVerticalOffset, hideSummaryBelowBarSpacingRatio, cluster1Threshold, cluster1StartTime, cluster1EndTime, cluster2Threshold, cluster2StartTime, cluster2EndTime, cluster3Threshold, cluster3StartTime, cluster3EndTime, cluster4Threshold, cluster4StartTime, cluster4EndTime, cluster5Threshold, cluster5StartTime, cluster5EndTime, useAutoClusters, autoClusterRvolThreshold, rvolAveragePeriod, showAbsorption, absorptionPercent, absorptionDepth, absorptionMinVolume, absorptionBorderWidth, showSweep, sweepLowVolumeThreshold, sweepMinConsecutiveLevels, sweepBorderWidth, showExhaustion, exhaustionVolumeThreshold, exhaustionRangeTicks, exhaustionAllowedExtensionTicks, showStackedImbalance, stackedImbalanceRatio, stackedImbalanceMinLevels, stackedImbalanceBorderWidth);
+			return indicator.ASM_FootPrint(Input, showFootprint, barWidthRatio, hideBelowBarSpacing, fontSize, fontFamily, candleHorizontalGap, borderWidth, combineTicksAbove, showCandlePOC, candlePocBorderWidth, summaryFontSize, summaryFontFamily, summaryVerticalOffset, hideSummaryBelowBarSpacingRatio, cluster1Threshold, cluster1StartTime, cluster1EndTime, cluster2Threshold, cluster2StartTime, cluster2EndTime, cluster3Threshold, cluster3StartTime, cluster3EndTime, cluster4Threshold, cluster4StartTime, cluster4EndTime, cluster5Threshold, cluster5StartTime, cluster5EndTime, useAutoClusters, autoClusterRvolThreshold, rvolAveragePeriod, showDomPressure, domPressurePercent, domPressureDepth, domPressureMinVolume, domPressureBorderWidth, showSweep, sweepLowVolumeThreshold, sweepMinConsecutiveLevels, sweepBorderWidth, showExhaustion, exhaustionVolumeThreshold, exhaustionRangeTicks, exhaustionBorderWidth, exhaustionAllowedExtensionTicks, showStackedImbalance, stackedImbalanceRatio, stackedImbalanceMinLevels, stackedImbalanceBorderWidth);
 		}
 
-		public Indicators.ASM_FootPrint ASM_FootPrint(ISeries<double> input , bool showFootprint, double barWidthRatio, int hideBelowBarSpacing, int fontSize, string fontFamily, int candleHorizontalGap, float borderWidth, int combineTicksAbove, int summaryFontSize, string summaryFontFamily, int summaryVerticalOffset, double hideSummaryBelowBarSpacingRatio, long cluster1Threshold, DateTime cluster1StartTime, DateTime cluster1EndTime, long cluster2Threshold, DateTime cluster2StartTime, DateTime cluster2EndTime, long cluster3Threshold, DateTime cluster3StartTime, DateTime cluster3EndTime, long cluster4Threshold, DateTime cluster4StartTime, DateTime cluster4EndTime, long cluster5Threshold, DateTime cluster5StartTime, DateTime cluster5EndTime, bool useAutoClusters, double autoClusterRvolThreshold, int rvolAveragePeriod, bool showAbsorption, double absorptionPercent, int absorptionDepth, long absorptionMinVolume, float absorptionBorderWidth, bool showSweep, long sweepLowVolumeThreshold, int sweepMinConsecutiveLevels, float sweepBorderWidth, bool showExhaustion, long exhaustionVolumeThreshold, int exhaustionRangeTicks, double exhaustionAllowedExtensionTicks, bool showStackedImbalance, double stackedImbalanceRatio, int stackedImbalanceMinLevels, float stackedImbalanceBorderWidth)
+		public Indicators.ASM_FootPrint ASM_FootPrint(ISeries<double> input , bool showFootprint, double barWidthRatio, int hideBelowBarSpacing, int fontSize, string fontFamily, int candleHorizontalGap, float borderWidth, int combineTicksAbove, bool showCandlePOC, float candlePocBorderWidth, int summaryFontSize, string summaryFontFamily, int summaryVerticalOffset, double hideSummaryBelowBarSpacingRatio, long cluster1Threshold, DateTime cluster1StartTime, DateTime cluster1EndTime, long cluster2Threshold, DateTime cluster2StartTime, DateTime cluster2EndTime, long cluster3Threshold, DateTime cluster3StartTime, DateTime cluster3EndTime, long cluster4Threshold, DateTime cluster4StartTime, DateTime cluster4EndTime, long cluster5Threshold, DateTime cluster5StartTime, DateTime cluster5EndTime, bool useAutoClusters, double autoClusterRvolThreshold, int rvolAveragePeriod, bool showDomPressure, double domPressurePercent, int domPressureDepth, long domPressureMinVolume, float domPressureBorderWidth, bool showSweep, long sweepLowVolumeThreshold, int sweepMinConsecutiveLevels, float sweepBorderWidth, bool showExhaustion, long exhaustionVolumeThreshold, int exhaustionRangeTicks, float exhaustionBorderWidth, double exhaustionAllowedExtensionTicks, bool showStackedImbalance, double stackedImbalanceRatio, int stackedImbalanceMinLevels, float stackedImbalanceBorderWidth)
 		{
-			return indicator.ASM_FootPrint(input, showFootprint, barWidthRatio, hideBelowBarSpacing, fontSize, fontFamily, candleHorizontalGap, borderWidth, combineTicksAbove, summaryFontSize, summaryFontFamily, summaryVerticalOffset, hideSummaryBelowBarSpacingRatio, cluster1Threshold, cluster1StartTime, cluster1EndTime, cluster2Threshold, cluster2StartTime, cluster2EndTime, cluster3Threshold, cluster3StartTime, cluster3EndTime, cluster4Threshold, cluster4StartTime, cluster4EndTime, cluster5Threshold, cluster5StartTime, cluster5EndTime, useAutoClusters, autoClusterRvolThreshold, rvolAveragePeriod, showAbsorption, absorptionPercent, absorptionDepth, absorptionMinVolume, absorptionBorderWidth, showSweep, sweepLowVolumeThreshold, sweepMinConsecutiveLevels, sweepBorderWidth, showExhaustion, exhaustionVolumeThreshold, exhaustionRangeTicks, exhaustionAllowedExtensionTicks, showStackedImbalance, stackedImbalanceRatio, stackedImbalanceMinLevels, stackedImbalanceBorderWidth);
+			return indicator.ASM_FootPrint(input, showFootprint, barWidthRatio, hideBelowBarSpacing, fontSize, fontFamily, candleHorizontalGap, borderWidth, combineTicksAbove, showCandlePOC, candlePocBorderWidth, summaryFontSize, summaryFontFamily, summaryVerticalOffset, hideSummaryBelowBarSpacingRatio, cluster1Threshold, cluster1StartTime, cluster1EndTime, cluster2Threshold, cluster2StartTime, cluster2EndTime, cluster3Threshold, cluster3StartTime, cluster3EndTime, cluster4Threshold, cluster4StartTime, cluster4EndTime, cluster5Threshold, cluster5StartTime, cluster5EndTime, useAutoClusters, autoClusterRvolThreshold, rvolAveragePeriod, showDomPressure, domPressurePercent, domPressureDepth, domPressureMinVolume, domPressureBorderWidth, showSweep, sweepLowVolumeThreshold, sweepMinConsecutiveLevels, sweepBorderWidth, showExhaustion, exhaustionVolumeThreshold, exhaustionRangeTicks, exhaustionBorderWidth, exhaustionAllowedExtensionTicks, showStackedImbalance, stackedImbalanceRatio, stackedImbalanceMinLevels, stackedImbalanceBorderWidth);
 		}
 	}
 }
