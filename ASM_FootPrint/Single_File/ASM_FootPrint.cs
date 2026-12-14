@@ -523,6 +523,18 @@ namespace NinjaTrader.NinjaScript.Indicators
         private float cachedFadedStackedAskAlpha = -1f;
         private WpfColor cachedFadedStackedAskColor;
 
+        private DXBrush fadedCandlePocBorderBrush;
+        private float cachedFadedCandlePocAlpha = -1f;
+        private WpfColor cachedFadedCandlePocColor;
+
+        private DXBrush fadedStackedBullishZoneBrush;
+        private float cachedFadedStackedBullishZoneAlpha = -1f;
+        private WpfColor cachedFadedStackedBullishZoneColor;
+
+        private DXBrush fadedStackedBearishZoneBrush;
+        private float cachedFadedStackedBearishZoneAlpha = -1f;
+        private WpfColor cachedFadedStackedBearishZoneColor;
+
         private string cachedFontFamily;
         private int cachedFontSize = -1;
         private string cachedSummaryFontFamily;
@@ -699,6 +711,12 @@ namespace NinjaTrader.NinjaScript.Indicators
             cachedFadedStackedBidAlpha = -1f;
             if (fadedStackedAskBorderBrush != null) { fadedStackedAskBorderBrush.Dispose(); fadedStackedAskBorderBrush = null; }
             cachedFadedStackedAskAlpha = -1f;
+            if (fadedCandlePocBorderBrush != null) { fadedCandlePocBorderBrush.Dispose(); fadedCandlePocBorderBrush = null; }
+            cachedFadedCandlePocAlpha = -1f;
+            if (fadedStackedBullishZoneBrush != null) { fadedStackedBullishZoneBrush.Dispose(); fadedStackedBullishZoneBrush = null; }
+            cachedFadedStackedBullishZoneAlpha = -1f;
+            if (fadedStackedBearishZoneBrush != null) { fadedStackedBearishZoneBrush.Dispose(); fadedStackedBearishZoneBrush = null; }
+            cachedFadedStackedBearishZoneAlpha = -1f;
         }
         #endregion
 
@@ -1149,44 +1167,66 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
             return current >= start && current <= end;
         }
 
-        private double GetPriceRangeRvol(int barIdx, Dictionary<double, TickVolume> currentDict, IList<double> levels)
+        private double GetHistoricalAverageTickVolume(int barIdx)
         {
-            if (currentDict == null || levels == null || levels.Count == 0) return 0.0;
-            long currentVolume = 0;
-            foreach (double price in levels)
-            {
-                TickVolume currentLevel;
-                if (currentDict.TryGetValue(price, out currentLevel))
-                    currentVolume += currentLevel.BuyVolume + currentLevel.SellVolume;
-            }
-            if (currentVolume <= 0) return 0.0;
+            if (barIdx <= 0 || barFootprintData == null)
+                return 0.0;
 
             int period = Math.Max(1, RvolAveragePeriod);
-            double historicalTotal = 0.0;
-            int validBars = 0;
+            int observations = Math.Min(period, barIdx);
+            if (observations <= 0)
+                return 0.0;
+
+            // Pool every populated one-tick footprint level from the previous N candles.
+            // Each price-level record is one observation: (BuyVolume + SellVolume).
+            // Example: 20 previous candles containing 240 populated tick levels means
+            // average = total volume across those 240 levels / 240.
+            // A level with no trades is not a displayed footprint tick, so it is not counted.
+            double historicalVolumeSum = 0.0;
+            int historicalTickCount = 0;
+
             lock (dataLock)
             {
-                for (int idx = barIdx - 1; idx >= 0 && validBars < period; idx--)
+                for (int offset = 1; offset <= observations; offset++)
                 {
+                    int priorBar = barIdx - offset;
                     Dictionary<double, TickVolume> priorDict;
-                    if (!barFootprintData.TryGetValue(idx, out priorDict) || priorDict == null) continue;
-                    long priorVolume = 0;
-                    foreach (double price in levels)
+                    if (!barFootprintData.TryGetValue(priorBar, out priorDict) || priorDict == null)
+                        continue;
+
+                    foreach (TickVolume priorLevel in priorDict.Values)
                     {
-                        TickVolume priorLevel;
-                        if (priorDict.TryGetValue(price, out priorLevel))
-                            priorVolume += priorLevel.BuyVolume + priorLevel.SellVolume;
-                    }
-                    if (priorVolume > 0)
-                    {
-                        historicalTotal += priorVolume;
-                        validBars++;
+                        if (priorLevel == null)
+                            continue;
+
+                        historicalVolumeSum += priorLevel.BuyVolume + priorLevel.SellVolume;
+                        historicalTickCount++;
                     }
                 }
             }
-            if (validBars == 0) return 0.0;
-            double average = historicalTotal / validBars;
-            return average > 0.0 ? currentVolume / average : 0.0;
+
+            if (historicalTickCount <= 0 || historicalVolumeSum <= 0.0)
+                return 0.0;
+
+            return historicalVolumeSum / historicalTickCount;
+        }
+
+        private double GetPriceRangeRvol(Dictionary<double, TickVolume> currentDict, IList<double> levels, double averageTickVolume)
+        {
+            if (currentDict == null || levels == null || levels.Count == 0 || averageTickVolume <= 0.0)
+                return 0.0;
+
+            // Current displayed footprint row volume (one tick level, or a combined row).
+            long currentVolume = 0;
+            foreach (double price in levels)
+            {
+                double levelPrice = Instrument.MasterInstrument.RoundToTickSize(price);
+                TickVolume currentLevel;
+                if (currentDict.TryGetValue(levelPrice, out currentLevel))
+                    currentVolume += currentLevel.BuyVolume + currentLevel.SellVolume;
+            }
+
+            return currentVolume > 0 ? currentVolume / averageTickVolume : 0.0;
         }
 
         private DXBrush FindClusterBrush(long buyVol, long sellVol, DateTime barTime, double barRvol)
@@ -1272,7 +1312,7 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
 
         private void DrawStackedImbalanceZones(ChartControl chartControl, ChartScale chartScale,
             ChartPanel panel, int barIndex, float barX, float barSpacing, List<double> sortedPrices,
-            Dictionary<double, TickSignals> signals, double tickSize)
+            Dictionary<double, TickSignals> signals, double tickSize, DXBrush bullishBrush, DXBrush bearishBrush)
         {
             int zoneMinLevels = Math.Max(1, StackedImbalanceZoneMinLevels);
             int extensionBars = Math.Max(1, StackedImbalanceZoneExtensionBars);
@@ -1287,9 +1327,9 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
             if (right <= left) return;
 
             DrawStackedZoneDirection(chartScale, panel, sortedPrices, signals, tickSize,
-                true, stackedBullishZoneBrush, left, right, zoneMinLevels);
+                true, bullishBrush, left, right, zoneMinLevels);
             DrawStackedZoneDirection(chartScale, panel, sortedPrices, signals, tickSize,
-                false, stackedBearishZoneBrush, left, right, zoneMinLevels);
+                false, bearishBrush, left, right, zoneMinLevels);
         }
 
         private void DrawStackedZoneDirection(ChartScale chartScale, ChartPanel panel,
@@ -1428,6 +1468,20 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                     if (stackedAskBorderBrush != null) usedStackedAsk = GetFadedBrush(cachedStackedAskBorder, borderAlpha, ref fadedStackedAskBorderBrush, ref cachedFadedStackedAskAlpha, ref cachedFadedStackedAskColor);
                 }
 
+                // POC and stacked-imbalance zones use the same zoom fade as footprint borders.
+                DXBrush usedCandlePocBrush = null;
+                DXBrush usedBullishZoneBrush = null;
+                DXBrush usedBearishZoneBrush = null;
+                if (borderAlpha > 0.001f)
+                {
+                    usedCandlePocBrush = borderAlpha >= 0.999f ? candlePocBorderBrush
+                        : GetFadedBrush(cachedCandlePocBorder, borderAlpha, ref fadedCandlePocBorderBrush, ref cachedFadedCandlePocAlpha, ref cachedFadedCandlePocColor);
+                    usedBullishZoneBrush = borderAlpha >= 0.999f ? stackedBullishZoneBrush
+                        : GetFadedBrush(cachedStackedBullishZoneColor, borderAlpha, ref fadedStackedBullishZoneBrush, ref cachedFadedStackedBullishZoneAlpha, ref cachedFadedStackedBullishZoneColor);
+                    usedBearishZoneBrush = borderAlpha >= 0.999f ? stackedBearishZoneBrush
+                        : GetFadedBrush(cachedStackedBearishZoneColor, borderAlpha, ref fadedStackedBearishZoneBrush, ref cachedFadedStackedBearishZoneAlpha, ref cachedFadedStackedBearishZoneColor);
+                }
+
                 float totalWidth = barSpacing * (float)BarWidthRatio;
                 float halfWidth = totalWidth / 2f;
                 float candleHalfWidth = Math.Max(2f, (float)(chartControl.BarWidth * 0.5f));
@@ -1435,13 +1489,14 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                 float cellWidth = Math.Max(8f, halfWidth - candleHalfWidth - candleGap - 1f);
 
                 DateTime barTime = Time.GetValueAt(i);
+                double averageHistoricalTickVolume = UseAutoClusters ? GetHistoricalAverageTickVolume(i) : 0.0;
                 List<double> prices = new List<double>(tickDict.Keys);
                 prices.Sort((a, b) => b.CompareTo(a));
 
                 // Draw translucent stacked-imbalance zones before the footprint cells.
                 if (ShowStackedImbalance && ShowStackedImbalanceZones && sigMap != null
-                    && stackedBullishZoneBrush != null && stackedBearishZoneBrush != null)
-                    DrawStackedImbalanceZones(chartControl, chartScale, panel, i, barX, barSpacing, prices, sigMap, tickSize);
+                    && borderAlpha > 0.001f && usedBullishZoneBrush != null && usedBearishZoneBrush != null)
+                    DrawStackedImbalanceZones(chartControl, chartScale, panel, i, barX, barSpacing, prices, sigMap, tickSize, usedBullishZoneBrush, usedBearishZoneBrush);
 
                 // Candle POC: the price level with the greatest combined bid + ask volume.
                 double candlePocPrice = double.NaN;
@@ -1478,7 +1533,7 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                         RectangleF sellRect = new RectangleF(barX - candleHalfWidth - candleGap - cellWidth, rowTop, cellWidth, rowHeight);
                         RectangleF buyRect  = new RectangleF(barX + candleHalfWidth + candleGap,              rowTop, cellWidth, rowHeight);
 
-                        DXBrush clusterBrush = FindClusterBrush(tv.BuyVolume, tv.SellVolume, barTime, GetPriceRangeRvol(i, tickDict, new List<double> { price }));
+                        DXBrush clusterBrush = FindClusterBrush(tv.BuyVolume, tv.SellVolume, barTime, GetPriceRangeRvol(tickDict, new List<double> { price }, averageHistoricalTickVolume));
                         DXBrush sellFill = UseAutoClusters
                             ? (tv.SellVolume > 0 && clusterBrush != null ? clusterBrush : sellBgBrush)
                             : (clusterBrush ?? sellBgBrush);
@@ -1499,10 +1554,10 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
 
                         RenderTarget.FillRectangle(buyRect, buyFill);
                         if (drawBorders) RenderTarget.DrawRectangle(buyRect, usedBorderBrush, BorderWidth);
-                        if (ShowCandlePOC && candlePocBorderBrush != null && Math.Abs(price - candlePocPrice) < tickSize * 0.25)
+                        if (ShowCandlePOC && usedCandlePocBrush != null && Math.Abs(price - candlePocPrice) < tickSize * 0.25)
                         {
-                            RenderTarget.DrawRectangle(sellRect, candlePocBorderBrush, CandlePocBorderWidth);
-                            RenderTarget.DrawRectangle(buyRect, candlePocBorderBrush, CandlePocBorderWidth);
+                            RenderTarget.DrawRectangle(sellRect, usedCandlePocBrush, CandlePocBorderWidth);
+                            RenderTarget.DrawRectangle(buyRect, usedCandlePocBrush, CandlePocBorderWidth);
                         }
                         if (!hideColumnText) RenderTarget.DrawText(tv.BuyVolume.ToString(), cachedFont, buyRect, buyNumberBrush);
 
@@ -1559,7 +1614,7 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                             RectangleF sellRect = new RectangleF(barX - candleHalfWidth - candleGap - cellWidth, rowTop, cellWidth, rowHeight);
                             RectangleF buyRect  = new RectangleF(barX + candleHalfWidth + candleGap,              rowTop, cellWidth, rowHeight);
 
-                            DXBrush clusterBrush = FindClusterBrush(sumBuy, sumSell, barTime, GetPriceRangeRvol(i, tickDict, fullPrices.GetRange(idx, endIdx - idx + 1)));
+                            DXBrush clusterBrush = FindClusterBrush(sumBuy, sumSell, barTime, GetPriceRangeRvol(tickDict, fullPrices.GetRange(idx, endIdx - idx + 1), averageHistoricalTickVolume));
                             DXBrush sellFill = UseAutoClusters
                                 ? (sumSell > 0 && clusterBrush != null ? clusterBrush : sellBgBrush)
                                 : (clusterBrush ?? sellBgBrush);
@@ -1577,10 +1632,10 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                             bool containsCandlePoc = ShowCandlePOC && !double.IsNaN(candlePocPrice)
                                 && candlePocPrice >= bottomPrice - tickSize * 0.25
                                 && candlePocPrice <= topPrice + tickSize * 0.25;
-                            if (containsCandlePoc && candlePocBorderBrush != null)
+                            if (containsCandlePoc && usedCandlePocBrush != null)
                             {
-                                RenderTarget.DrawRectangle(sellRect, candlePocBorderBrush, CandlePocBorderWidth);
-                                RenderTarget.DrawRectangle(buyRect, candlePocBorderBrush, CandlePocBorderWidth);
+                                RenderTarget.DrawRectangle(sellRect, usedCandlePocBrush, CandlePocBorderWidth);
+                                RenderTarget.DrawRectangle(buyRect, usedCandlePocBrush, CandlePocBorderWidth);
                             }
                             if (!hideColumnText) RenderTarget.DrawText(sumBuy.ToString(), cachedFont, buyRect,
                                 anyStkAsk && stackedAskBgBrush != null ? stackedAskBgBrush : buyTextBrush);
