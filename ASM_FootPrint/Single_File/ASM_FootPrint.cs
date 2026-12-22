@@ -663,6 +663,12 @@ namespace NinjaTrader.NinjaScript.Indicators
                 StackedImbalanceBullishZoneColor = Brushes.LimeGreen;
                 StackedImbalanceBearishZoneColor = Brushes.Red;
             }
+            else if (State == State.Historical)
+            {
+                // Render all footprint graphics behind the chart bars.
+                // This keeps the native candle in front without redrawing or changing candle logic.
+                SetZOrder(-1);
+            }
             else if (State == State.DataLoaded)
             {
                 barFootprintData = new Dictionary<int, Dictionary<double, TickVolume>>();
@@ -1530,8 +1536,11 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                         float rowTop = Math.Min(yTop, yBottom);
                         if (rowTop + rowHeight < panelTop || rowTop > panelBottom) continue;
 
-                        RectangleF sellRect = new RectangleF(barX - candleHalfWidth - candleGap - cellWidth, rowTop, cellWidth, rowHeight);
-                        RectangleF buyRect  = new RectangleF(barX + candleHalfWidth + candleGap,              rowTop, cellWidth, rowHeight);
+                        float joinedCellWidth = cellWidth + candleHalfWidth + candleGap;
+
+                        RectangleF sellRect = new RectangleF(barX - joinedCellWidth, rowTop, joinedCellWidth, rowHeight);
+
+                        RectangleF buyRect  = new RectangleF(barX,                   rowTop, joinedCellWidth, rowHeight);
 
                         DXBrush clusterBrush = FindClusterBrush(tv.BuyVolume, tv.SellVolume, barTime, GetPriceRangeRvol(tickDict, new List<double> { price }, averageHistoricalTickVolume));
                         DXBrush sellFill = UseAutoClusters
@@ -1542,7 +1551,7 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                             : (clusterBrush ?? buyBgBrush);
 
                         RenderTarget.FillRectangle(sellRect, sellFill);
-                        if (drawBorders) RenderTarget.DrawRectangle(sellRect, usedBorderBrush, BorderWidth);
+                        if (drawBorders) DrawJoinedCellBorder(sellRect, usedBorderBrush, BorderWidth, true, false);
                         TickSignals sig = null;
                         bool hasSignals = sigMap != null && sigMap.TryGetValue(price, out sig);
                         DXBrush sellNumberBrush = hasSignals && sig.BidStackedImbalance && stackedBidBgBrush != null
@@ -1553,11 +1562,12 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                         if (!hideColumnText) RenderTarget.DrawText(tv.SellVolume.ToString(), cachedFont, sellRect, sellNumberBrush);
 
                         RenderTarget.FillRectangle(buyRect, buyFill);
-                        if (drawBorders) RenderTarget.DrawRectangle(buyRect, usedBorderBrush, BorderWidth);
+                        if (drawBorders) DrawJoinedCellBorder(buyRect, usedBorderBrush, BorderWidth, false, true);
                         if (ShowCandlePOC && usedCandlePocBrush != null && Math.Abs(price - candlePocPrice) < tickSize * 0.25)
                         {
-                            RenderTarget.DrawRectangle(sellRect, usedCandlePocBrush, CandlePocBorderWidth);
-                            RenderTarget.DrawRectangle(buyRect, usedCandlePocBrush, CandlePocBorderWidth);
+                            RectangleF joinedPocRect = new RectangleF(sellRect.Left, rowTop,
+                                buyRect.Right - sellRect.Left, rowHeight);
+                            DrawJoinedCellBorder(joinedPocRect, usedCandlePocBrush, CandlePocBorderWidth, true, true);
                         }
                         if (!hideColumnText) RenderTarget.DrawText(tv.BuyVolume.ToString(), cachedFont, buyRect, buyNumberBrush);
 
@@ -1611,8 +1621,9 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
 
                         if (rowHeight >= 1f && rowTop + rowHeight >= panelTop && rowTop <= panelBottom)
                         {
-                            RectangleF sellRect = new RectangleF(barX - candleHalfWidth - candleGap - cellWidth, rowTop, cellWidth, rowHeight);
-                            RectangleF buyRect  = new RectangleF(barX + candleHalfWidth + candleGap,              rowTop, cellWidth, rowHeight);
+                            float joinedCellWidth = cellWidth + candleHalfWidth + candleGap;
+                            RectangleF sellRect = new RectangleF(barX - joinedCellWidth, rowTop, joinedCellWidth, rowHeight);
+                            RectangleF buyRect  = new RectangleF(barX,                   rowTop, joinedCellWidth, rowHeight);
 
                             DXBrush clusterBrush = FindClusterBrush(sumBuy, sumSell, barTime, GetPriceRangeRvol(tickDict, fullPrices.GetRange(idx, endIdx - idx + 1), averageHistoricalTickVolume));
                             DXBrush sellFill = UseAutoClusters
@@ -1623,19 +1634,20 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                                 : (clusterBrush ?? buyBgBrush);
 
                             RenderTarget.FillRectangle(sellRect, sellFill);
-                            if (drawBorders) RenderTarget.DrawRectangle(sellRect, usedBorderBrush, BorderWidth);
+                            if (drawBorders) DrawJoinedCellBorder(sellRect, usedBorderBrush, BorderWidth, true, false);
                             if (!hideColumnText) RenderTarget.DrawText(sumSell.ToString(), cachedFont, sellRect,
                                 anyStkBid && stackedBidBgBrush != null ? stackedBidBgBrush : sellTextBrush);
 
                             RenderTarget.FillRectangle(buyRect, buyFill);
-                            if (drawBorders) RenderTarget.DrawRectangle(buyRect, usedBorderBrush, BorderWidth);
+                            if (drawBorders) DrawJoinedCellBorder(buyRect, usedBorderBrush, BorderWidth, false, true);
                             bool containsCandlePoc = ShowCandlePOC && !double.IsNaN(candlePocPrice)
                                 && candlePocPrice >= bottomPrice - tickSize * 0.25
                                 && candlePocPrice <= topPrice + tickSize * 0.25;
                             if (containsCandlePoc && usedCandlePocBrush != null)
                             {
-                                RenderTarget.DrawRectangle(sellRect, usedCandlePocBrush, CandlePocBorderWidth);
-                                RenderTarget.DrawRectangle(buyRect, usedCandlePocBrush, CandlePocBorderWidth);
+                                RectangleF joinedPocRect = new RectangleF(sellRect.Left, rowTop,
+                                    buyRect.Right - sellRect.Left, rowHeight);
+                                DrawJoinedCellBorder(joinedPocRect, usedCandlePocBrush, CandlePocBorderWidth, true, true);
                             }
                             if (!hideColumnText) RenderTarget.DrawText(sumBuy.ToString(), cachedFont, buyRect,
                                 anyStkAsk && stackedAskBgBrush != null ? stackedAskBgBrush : buyTextBrush);
@@ -1707,6 +1719,21 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
             }
         }
 
+        // Draw top/bottom edges and only the requested outer vertical edge.
+        // Sell-right and buy-left edges remain transparent so the two columns form one block.
+        private void DrawJoinedCellBorder(RectangleF rect, DXBrush brush, float width, bool drawLeft, bool drawRight)
+        {
+            if (brush == null || width <= 0f) return;
+
+            RenderTarget.DrawLine(new Vector2(rect.Left, rect.Top), new Vector2(rect.Right, rect.Top), brush, width);
+            RenderTarget.DrawLine(new Vector2(rect.Left, rect.Bottom), new Vector2(rect.Right, rect.Bottom), brush, width);
+
+            if (drawLeft)
+                RenderTarget.DrawLine(new Vector2(rect.Left, rect.Top), new Vector2(rect.Left, rect.Bottom), brush, width);
+            if (drawRight)
+                RenderTarget.DrawLine(new Vector2(rect.Right, rect.Top), new Vector2(rect.Right, rect.Bottom), brush, width);
+        }
+
         // Draw all per-level signals over the given buy/sell rects
         private void DrawSignals(TickSignals sig, RectangleF buyRect, RectangleF sellRect, bool drawBorders,
             DXBrush domPressureBorder, DXBrush sweepBorder, DXBrush exhaustionBorder,
@@ -1722,8 +1749,8 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                 }
                 if (drawBorders && domPressureBorder != null)
                 {
-                    RenderTarget.DrawRectangle(buyRect, domPressureBorder, DomPressureBorderWidth);
-                    RenderTarget.DrawRectangle(sellRect, domPressureBorder, DomPressureBorderWidth);
+                    DrawJoinedCellBorder(buyRect, domPressureBorder, DomPressureBorderWidth, false, true);
+                    DrawJoinedCellBorder(sellRect, domPressureBorder, DomPressureBorderWidth, true, false);
                 }
             }
 
@@ -1733,12 +1760,12 @@ private TickSignals EnsureSignal(Dictionary<double, TickSignals> dict, double pr
                 if (sig.BidStackedImbalance)
                 {
                     if (drawBorders && stackedBidBorder != null)
-                        RenderTarget.DrawRectangle(sellRect, stackedBidBorder, StackedImbalanceBorderWidth);
+                        DrawJoinedCellBorder(sellRect, stackedBidBorder, StackedImbalanceBorderWidth, true, false);
                 }
                 if (sig.AskStackedImbalance)
                 {
                     if (drawBorders && stackedAskBorder != null)
-                        RenderTarget.DrawRectangle(buyRect, stackedAskBorder, StackedImbalanceBorderWidth);
+                        DrawJoinedCellBorder(buyRect, stackedAskBorder, StackedImbalanceBorderWidth, false, true);
                 }
             }
         }
